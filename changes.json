@@ -14,7 +14,11 @@
                 "Fixed signing in from the Join website being blocked by newer browsers",
                 "Failed Google Drive file uploads now show the real error and no longer stay stuck on \"Uploading\"",
                 "Fixed files sent to devices on the local network being uploaded through Google Drive instead",
-                "A text message received twice now only shows one notification"
+                "A text message received twice now only shows one notification",
+                "Added a Dismiss all button to notification popups",
+                "Added an option to play a sound when a notification popup appears",
+                "Clicking a native SMS notification now brings Join to the front, and its Copy Number button works",
+                "Refreshed the look of the Push History items"
             ]
         } ,
         {

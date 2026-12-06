@@ -220,6 +220,25 @@ class GCMRespondFile extends GCMServer{}
 class GCMAutoClipboard extends GCMServer{}
 class GCMNotificationAction extends GCMServer{}
 class GCMNotificationClear extends GCMServer{}
-class GCMNewSmsReceived extends GCMServer{}
+class RequestFocusWindow{}
+class GCMNewSmsReceived extends GCMServer{
+	async handleNotificationClick(serviceWorker,action,data){
+		// Native toasts report the button's label (lowercased) rather than its action id, and "activate" for a click on the body.
+		const normalized = (action || "").toString().toLowerCase().replace(/s+/g,"");
+		console.log("SMS notification action",action);
+		if(!normalized || normalized == "activate"){
+			await EventBus.post(new RequestFocusWindow());
+			return;
+		}
+		if(normalized == GCMNotificationBase.notificationCopyNumberAction.action){
+			const numbers = Util.get2FactorAuthNumbers(this.text);
+			// More than one number means a dialog asks which one, so the window has to be visible.
+			if(numbers && numbers.length > 1){
+				await EventBus.post(new RequestFocusWindow());
+			}
+			await this.handleNotificationClickOnPage(GCMNotificationBase.notificationCopyNumberAction.action);
+		}
+	}
+}
 export class GCMLocalNetworkRequest extends GCMServer{}
 class GCMSmsSentResult extends GCMServer{}
