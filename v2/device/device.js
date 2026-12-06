@@ -143,24 +143,31 @@ export class Devices extends Array{
         if(canAllSend){
 			const results = [];
 			for(const device of this){
+				let failed = false;
 				const uploadedFiles = await Promise.all(files.map(async file =>{
 					try{
 						const result = await device.uploadFileLocalNetwork({file,token});
 						return result.payload[0].path;
 					}catch(error){
-						failedDevices.push(device);
-						await device.setToRemoteNetwork(true);
-						console.log(`Couldn't upload via local network for `,device.deviceName);
+						failed = true;
+						console.log(`Couldn't upload via local network for `,device.deviceName,error);
 						return null;
 					}
 				}));
-				
-				results.push({device,files:uploadedFiles.filter(uploadedFile=>uploadedFile ? true : false)});
+				if(failed){
+					// Added once per device (not once per failed file) and sent again through Google Drive.
+					failedDevices.push(device);
+					await device.setToRemoteNetwork(true);
+					continue;
+				}
+				results.push({device,files:uploadedFiles});
 			}
 			if(failedDevices.length == 0){
 				return results;
 			}
-			return await failedDevices.uploadFiles({files,token});
+			// Keep what already went through the local network and only retry the rest remotely.
+			const resultsFromRemote = await failedDevices.uploadFiles({files,token});
+			return [...results,...resultsFromRemote];
 		}else{
 			const device = this[0];
 			const uploadedFiles = await device.uploadFilesGoogleDrive({files,token});
@@ -185,7 +192,7 @@ export class Devices extends Array{
 }
 export class Device{
 	async uploadFileLocalNetwork({file,token}){
-		if(!this.canContactViaLocalNetwork) throw `Can't upload file via local network for ${this.deviceName}`;
+		if(!this.canContactViaLocalNetwork || !this.localNetworkServerAddress) throw `Can't upload file via local network for ${this.deviceName}`;
 
 		const options = {
             method: 'POST',
@@ -198,8 +205,14 @@ export class Device{
         const url = `${serverAddress}files?token=${token}`; 
         StatusReport.report(`Uploading ${file.name} via Local Network...`);
         console.log(`Uploading ${file.name} to ${serverAddress}...`);
-        const result = await fetch(url,options);
-        StatusReport.clear();
+        let result;
+        try{
+            result = await fetch(url,options);
+        }finally{
+            StatusReport.clear();
+        }
+        if(!result.ok) throw `Local network upload to ${this.deviceName} failed: ${result.status} ${result.statusText}`;
+
         console.log(`Uploading ${file.name} to ${serverAddress} done!`);
         return result.json();
 	}
@@ -892,7 +905,9 @@ export class Device{
 					success = await testIfAvailable();
 				}
 			}
-			this.canContactViaLocalNetwork = serverAddress;
+			// Only remember the address as reachable when the test passed. Marking it local after a failed test made
+			// every later send (and file transfer) try the local network first, fail, and then fall back to remote.
+			this.canContactViaLocalNetwork = success ? serverAddress : false;
 			return success;
 				
 		}catch(error){
