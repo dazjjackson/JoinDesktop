@@ -90,6 +90,8 @@ class WindowNotifications extends Array{
         const request = EventBus.waitFor(RequestNotificationInfo,3000);
         this.window = new BrowserWindow(args)
         UtilServer.hardenWindow(this.window);
+        // A plain alwaysOnTop window can end up behind other windows (e.g. maximized, fullscreen or other always-on-top ones).
+        this.window.setAlwaysOnTop(true,"screen-saver");
         // this.window.showInactive();
         this.window.loadFile('index.html',{ query: { notificationpopup: true }});
         if(debugging){
@@ -193,6 +195,8 @@ class WindowNotifications extends Array{
         console.log("Chaging window by request",request,position);
         this.window.setPosition(position.x, position.y);
         this.window.setSize(width,height,true);
+        this.window.setAlwaysOnTop(true,"screen-saver");
+        this.window.moveTop();
         this.window.blur();
     }
     async onRequestNotificationAction({notificationButton,notification}){
