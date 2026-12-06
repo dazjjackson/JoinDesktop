@@ -14,7 +14,8 @@
 .pushitem{
     display: flex;
     flex-direction: column;
-    box-shadow: 5px 5px 5px grey;    
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-lg);
     min-width: 300px;
     width: 500px;
     max-width: 85%;
