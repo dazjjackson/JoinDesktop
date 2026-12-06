@@ -5,7 +5,15 @@ import {EventBus} from "../v2/eventbus.js"
 import { Devices } from "../v2/device/device.js";
 import { DevicesServer } from "./serverdevices.js";
 import { GCMNotificationBase } from "../v2/gcm/gcmbase.js";
-GCMBase.getGCMFromType = type => eval(`new ${type}()`);
+// Explicit lookup instead of eval(`new ${type}()`): bundling renames classes, which would break eval by name.
+// Unknown types throw, like the eval did, so GCMBase.getGCMFromJson falls back to a generic GCMBase.
+// (Evaluated lazily, so it's fine that the classes are declared further down.)
+GCMBase.getGCMFromType = type => {
+    const gcmClasses = {GCMPush,GCMMediaInfo,GCMNotification,GCMDeviceNotOnLocalNetwork,GCMRespondFile,GCMAutoClipboard,GCMNotificationAction,GCMNotificationClear,GCMNewSmsReceived,GCMLocalNetworkRequest,GCMSmsSentResult};
+    if(!Object.prototype.hasOwnProperty.call(gcmClasses,type)) throw new Error(`Unknown GCM type: ${type}`);
+
+    return new gcmClasses[type]();
+};
 const {clipboard,shell} = require('electron')
 class RequestSendPush{
     constructor(push){
@@ -73,7 +81,7 @@ class GCMPush extends GCMServer{
         if(!this.push) return;
         
         if(push.clipboard){
-            clipboard.writeText(push.clipboard);
+            await clipboard.writeText(push.clipboard);
             console.log("Setting clipboard", push.clipboard);
         } 
         // if(push.url){

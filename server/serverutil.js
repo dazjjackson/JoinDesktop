@@ -1,40 +1,42 @@
 import { Util } from '../v2/util.js';
-import { url } from 'inspector';
 
 const electron = require('electron');
 const { nativeImage} = electron;
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
-const fetch = require('node-fetch');
-const promiseLocalIp = new Promise((resolve,reject)=>{
-    const network = require('network');
-    console.log("Checking local ip...");
-    network.get_private_ip((error,ip)=>{
-        console.log("Got IP",error,ip);
-        if(error){
-            reject(error);
-        }else{
-            resolve(ip);
+const isPrivateIPv4 = ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip);
+const isVirtualAdapter = name => /virtual|vethernet|vmware|vbox|docker|wsl|hyper-v|tailscale|zerotier|loopback|bluetooth/i.test(name);
+/**
+ * Finds the private IPv4 address of this machine on the local network.
+ * Evaluated on every call (not cached) because at login the network may not be up yet, and addresses change.
+ */
+const getLocalIp = () => {
+    const candidates = [];
+    const interfaces = os.networkInterfaces();
+    for(const name of Object.keys(interfaces)){
+        for(const info of interfaces[name] || []){
+            const isV4 = info.family === "IPv4" || info.family === 4;
+            if(!isV4 || info.internal || !isPrivateIPv4(info.address)) continue;
+
+            candidates.push({name,address:info.address,virtual:isVirtualAdapter(name)});
         }
-    })
-    /*const networkInterfaces = require('os').networkInterfaces();
-    const ipv4s = Object.keys(networkInterfaces).map(key => networkInterfaces[key]).flat().filter(networkInterface => networkInterface.family == "IPv4" && !networkInterface.internal);
-    if(ipv4s.length == 0) return null;
-
-    return ipv4s.slice(-1)[0].address;*/
-});
+    }
+    candidates.sort((a,b)=>Number(a.virtual) - Number(b.virtual));
+    return candidates.length > 0 ? candidates[0].address : null;
+};
 export class UtilServer{
     static async imageToFilePath(id,imageString,authToken){
         if(!imageString) return imageString;
 
         const dataUrl = Util.isBase64ImageUrl(imageString) ? imageString : await UtilServer.getImageAsBase64(imageString,authToken);
         const image = nativeImage.createFromDataURL(dataUrl);
-        const userDataPath = (electron.app || electron.remote.app).getPath('userData');
+        const userDataPath = electron.app.getPath('userData');
         const dir = path.join(userDataPath, `/tempimages/`);
         if (!fs.existsSync(dir)){
             console.log("Creating temp images dir",dir);
-            fs.mkdirSync(dir);
+            fs.mkdirSync(dir,{recursive:true});
         }
         const fileToWrite = path.join(dir, `${id}.png`);
         console.log("Writing image to",fileToWrite,image);
@@ -68,28 +70,30 @@ export class UtilServer{
         return result;
     }
     static async getUserDataFilePath(relativePath){        
-        const userDataPath = (electron.app || electron.remote.app).getPath('userData');
+        const userDataPath = electron.app.getPath('userData');
         const result =  path.join(userDataPath, relativePath);
         return result;
     }
-        
+
     static async downloadFile(url,relativeLocalPath){
-        const util = require('util')
-        const fs = require('fs')
-        const streamPipeline = util.promisify(require('stream').pipeline)
+        const { Readable } = require('stream');
+        const { pipeline } = require('stream/promises');
 
         const response = await fetch(url)
         if (!response.ok) throw new Error(`unexpected response ${response.statusText}`)
 
         const dest = await UtilServer.getUserDataFilePath(relativeLocalPath);
         const file = fs.createWriteStream(dest);
-        await streamPipeline(response.body, file)
+        await pipeline(Readable.fromWeb(response.body), file)
         return file;
     }
-        
+
     static async urlExists(url){
-        const urlExist = require("url-exist");
-        return await urlExist(url);
+        try{
+            return (await fetch(url,{method:"HEAD"})).ok;
+        }catch{
+            return false;
+        }
     }
     static openUrlOrFile(urlOrFile,needsFilePrefix){        
         const { shell } = require('electron')
@@ -106,23 +110,6 @@ export class UtilServer{
         shell.openExternal(urlOrFile);
     }
     static get myIp(){
-        return promiseLocalIp;
-        // return new Promise((resolve,reject)=>{
-        //     const network = require('network');
-        //     console.log("Checking local ip...");
-        //     network.get_private_ip((error,ip)=>{
-        //         console.log("Got IP",error,ip);
-        //         if(error){
-        //             reject(error);
-        //         }else{
-        //             resolve(ip);
-        //         }
-        //     })
-        //     /*const networkInterfaces = require('os').networkInterfaces();
-        //     const ipv4s = Object.keys(networkInterfaces).map(key => networkInterfaces[key]).flat().filter(networkInterface => networkInterface.family == "IPv4" && !networkInterface.internal);
-        //     if(ipv4s.length == 0) return null;
-    
-        //     return ipv4s.slice(-1)[0].address;*/
-        // });
+        return Promise.resolve(getLocalIp());
     }
 }

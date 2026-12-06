@@ -23,6 +23,7 @@ const stringHash = str => {
       defaults: {}
   });
 let debugging = false;
+const MAX_STORED_NOTIFICATION_AGE = 24 * 60 * 60 * 1000;
 class WindowNotifications extends Array{	
 	constructor(initial){
         if(Number.isInteger(initial)){
@@ -31,8 +32,30 @@ class WindowNotifications extends Array{
 		}
         super();
         EventBus.register(this);
-        const options = storeNotifications.getData();
+        const now = new Date().getTime();
+        const options = (storeNotifications.getData() || []).filter(option=>{
+            if(!option || option.hidden || option.wasEverHidden) return false;
+            // Don't resurrect old notifications on startup, even ones that require interaction.
+            const created = option.timeCreated || 0;
+            return (now - created) < MAX_STORED_NOTIFICATION_AGE;
+        });
+        try{
+            storeNotifications.setData(options);
+        }catch(error){
+            console.log("Couldn't clean stored notifications",error);
+        }
         options.forEach(option=>this.addNotification(new WindowNotification(option)));
+    }
+    /**
+     * Always writes the current notifications to disk. Must never be skipped,
+     * otherwise dismissals are lost and come back on the next start.
+     */
+    persist(){
+        try{
+            storeNotifications.setData(this.storedNotifications);
+        }catch(error){
+            console.log("Couldn't store notifications",error);
+        }
     }
     
     async createWindowIfNeeded(){
@@ -104,7 +127,11 @@ class WindowNotifications extends Array{
         await this.sendNotificationsToPage();
     }
     get storedNotifications(){
-        return this.map(windowNotification=>windowNotification.options);
+        return this.map(windowNotification=>{
+            // Don't write the auth token to disk.
+            const {authToken,...options} = windowNotification.options;
+            return options;
+        });
     }
     get notificationsToShow(){
         return this.filter(windowNotification=>{
@@ -116,10 +143,11 @@ class WindowNotifications extends Array{
         });
     }
     async purgeNotifications(){
-        if(this.isUserInteracting) return;
-
-        Util.removeIf(this,windowNotification=>windowNotification.canBeDiscarded);
-        storeNotifications.setData(this.storedNotifications);
+        // Only discarding is skipped while the user is interacting. Saving never is.
+        if(!this.isUserInteracting){
+            Util.removeIf(this,windowNotification=>windowNotification.canBeDiscarded);
+        }
+        this.persist();
     }
     async onRequestStoredNotifications(){
         await this.purgeNotifications()
@@ -236,10 +264,12 @@ class WindowNotifications extends Array{
     }
     async onNotificationsCleared(){
         this.length = 0;
-        if(!this.window) return;       
+        this.persist();
+        if(!this.window) return;
 
         console.log("Notifications cleared. Closing window.");
-        await EventBus.post(new NoNotifications(options));        
+        this.persist();
+        await EventBus.post(new NoNotifications());
         await this.closeWindow();
     }
     async onRequestReplyMessage(request){

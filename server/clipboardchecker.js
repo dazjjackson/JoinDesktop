@@ -1,24 +1,37 @@
 const { clipboard } = require('electron')
 
+// Note: in current Electron versions clipboard.readText()/writeText() return Promises.
 class ClipboardChecker{
     constructor(pollingTime,callback){
         this.pollingTime = pollingTime;
         this.callback = callback;
-        this.lastText = clipboard.readText();
+        this.lastText = null;
+        this.initialized = this.get().then(text=>{
+            // Don't overwrite a value set while we were reading (e.g. text pushed from another device).
+            if(this.lastText === null) this.lastText = text;
+        });
     }
     start(){
         if(this.interval) return;
 
         console.log("Start monitoring clipboard",this.pollingTime);
-        this.interval = setInterval(()=>{
-            if(!this.callback) return;
-            
-            const text = clipboard.readText();
-            if(text == this.lastText) return;
+        this.interval = setInterval(async ()=>{
+            if(!this.callback || this.checking) return;
 
-            // console.log("Clipboard changed to ",text);
-            this.lastText = text;
-            this.callback(text);
+            this.checking = true;
+            try{
+                await this.initialized;
+                const text = await this.get();
+                if(text == this.lastText) return;
+
+                // console.log("Clipboard changed to ",text);
+                this.lastText = text;
+                this.callback(text);
+            }catch(error){
+                console.log("Couldn't check clipboard",error);
+            }finally{
+                this.checking = false;
+            }
         },this.pollingTime);
     }
     stop(){
@@ -28,15 +41,20 @@ class ClipboardChecker{
         clearInterval(this.interval);
         this.interval = null;
     }
-    setClipboardText(text){
+    async setClipboardText(text){
         if(!text) return;
 
         this.lastText = text;
-        clipboard.writeText(text);
+        await clipboard.writeText(text);
         console.log("Set clipboard",text);
     }
-    get(){
-        return clipboard.readText();
+    async get(){
+        try{
+            return await clipboard.readText();
+        }catch(error){
+            console.log("Couldn't read clipboard",error);
+            return "";
+        }
     }
 }
-exports.ClipboardChecker = ClipboardChecker; 
+exports.ClipboardChecker = ClipboardChecker;

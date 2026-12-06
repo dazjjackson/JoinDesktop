@@ -2,17 +2,14 @@
   "name": "com.joaomgcd.join",
   "productName": "Join Desktop",
   "homepage": "https://joaoapps.com/join/desktop",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "description": "A companion app for the Join website",
-  "main": "main_esm.js",
+  "main": "bundle/main.cjs",
   "scripts": {
-    "postinstall": "install-app-deps",
-    "start": "electron-forge start",
-    "package": "electron-forge package",
-    "make": "electron-forge make",
-    "makemac": "electron-installer-dmg",
-    "pack": "electron-builder build --dir",
-    "dist": "electron-builder build"
+    "build:main": "esbuild main.js --bundle --platform=node --format=cjs --target=node24 --external:electron --external:node-notifier --keep-names --sourcemap --outfile=bundle/main.cjs",
+    "start": "npm run build:main && electron .",
+    "pack": "npm run build:main && electron-builder build --dir",
+    "dist": "npm run build:main && electron-builder build"
   },
   "keywords": [
     "Join",
@@ -22,34 +19,29 @@
     "name": "joaomgcd",
     "email": "support@joaoapps.com"
   },
-  "devDependencies": {
-    "@electron-forge/cli": "^6.0.0-beta.52",
-    "@electron-forge/maker-deb": "^6.0.0-beta.52",
-    "@electron-forge/maker-dmg": "^6.0.0-beta.52",
-    "@electron-forge/maker-rpm": "^6.0.0-beta.52",
-    "@electron-forge/maker-squirrel": "^6.0.0-beta.52",
-    "@electron-forge/maker-zip": "^6.0.0-beta.52",
-    "electron": "^9.0.5",
-    "electron-builder": "latest",
-    "electron-installer-dmg": "^3.0.0",
-    "electron-builder-squirrel-windows": "^22.7.0"
-  },
   "dependencies": {
-    "auto-launch": "^5.0.5",
-    "electron-fetch": "^1.7.3",
-    "electron-squirrel-startup": "^1.0.0",
-    "esm": "^3.2.25",
-    "http-terminator": "2.0.3",
-    "network": "^0.5.0",
-    "node-fetch": "^2.6.0",
-    "node-notifier": "^7.0.1",
-    "url-exist": "^2.0.2"
+    "node-notifier": "12.1.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2"
   },
   "build": {
+    "appId": "com.joaomgcd.join",
+    "files": [
+      "**/*",
+      "!server/**",
+      "!main.js",
+      "!main_esm.js",
+      "!**/*.md",
+      "!**/.DS_Store",
+      "!dist/**",
+      "!build/**"
+    ],
     "asarUnpack": [
       "./node_modules/node-notifier/**"
     ],
-    "appId": "com.joaomgcd.join",
     "dmg": {
       "contents": [
         {
@@ -66,64 +58,29 @@
     },
     "linux": {
       "icon": "build/icon.png",
+      "artifactName": "Join.Desktop-${version}.${ext}",
       "target": [
         "AppImage",
         "deb"
       ]
     },
+    "mac": {
+      "artifactName": "Join.Desktop-${version}.${ext}"
+    },
     "win": {
       "target": [
-        "portable",
-        "squirrel"
+        "nsis",
+        "portable"
       ],
       "icon": "build/icon.ico"
     },
+    "nsis": {
+      "artifactName": "Join.Desktop.Setup.${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false
+    },
     "portable": {
       "artifactName": "join_portable.exe"
-    },
-    "squirrelWindows": {
-      "loadingGif": "joinloading.png"
-    }
-  },
-  "config": {
-    "forge": {
-      "packagerConfig": {
-        "out": "dist"
-      },
-      "makers": [
-        {
-          "name": "@electron-forge/maker-squirrel",
-          "config": {
-            "name": "com.joaomgcd.join",
-            "iconUrl": "https://raw.githubusercontent.com/markwal/GpxUi/master/gpx.ico",
-            "loadingGif": "joinloading.png",
-            "setupIcon": "join.ico"
-          }
-        },
-        {
-          "name": "@electron-forge/maker-zip",
-          "platforms": [
-            "darwin"
-          ],
-          "icon": "./join.png"
-        },
-        {
-          "name": "@electron-forge/maker-deb",
-          "config": {}
-        },
-        {
-          "name": "@electron-forge/maker-rpm",
-          "config": {}
-        },
-        {
-          "name": "@electron-forge/maker-dmg",
-          "config": {
-            "background": "./images/account_background.png",
-            "icon": "./join.icns",
-            "format": "ULFO"
-          }
-        }
-      ]
     }
   }
 }

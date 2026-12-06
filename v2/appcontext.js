@@ -9,7 +9,8 @@ export class AppContext{
 }
 const localStorageCache = {};
 const getServerStore = () => {
-    const Store = require(AppContext.context.serverStorePath);
+    // Only available in the main process, which injects the class (see Server.load).
+    const Store = AppContext.context.ServerStore;
     return new Store({
         configName: 'localStorage',
         defaults: {}
@@ -56,7 +57,7 @@ class LocalStorage{
         if(localStorageCache.hasOwnProperty(key)) return localStorageCache[key];
 
         try{
-            const value = localStorage.getItem(key);
+            let value = localStorage.getItem(key);
             if(value == "null"){
                 value = null;
             }

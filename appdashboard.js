@@ -18,10 +18,24 @@ class ResultNotificationAction{
     }
 }
 class AuthToken{
-    constructor(authToken){
-        this.authToken = authToken;
+    constructor(data){
+        data = data || {};
+        this.authToken = data.authToken;
+        // True when the user is signed in but the token couldn't be fetched (network not ready yet).
+        this.offline = data.offline ? true : false;
     }
 }
+const waitForOnlineOrDelay = delay => new Promise(resolve=>{
+    let done = false;
+    const finish = ()=>{
+        if(done) return;
+        done = true;
+        window.removeEventListener("online",finish);
+        resolve();
+    }
+    window.addEventListener("online",finish);
+    setTimeout(finish,delay);
+});
 export class CurrentGoogleUserChanged{
 	constructor(googleUser){
 		this.googleUser = googleUser;
@@ -37,8 +51,24 @@ class GoogleAccountDashboard{
     }
     get authToken(){        
         return (async () => {
-            window.api.send("authToken");
-            const result = await EventBus.waitFor(AuthToken,5000);
+            let result = null;
+            // At login the network is often not ready yet. Quietly keep retrying instead of failing.
+            for(let attempt = 1; !result; attempt++){
+                window.api.send("authToken");
+                let reply = null;
+                try{
+                    reply = await EventBus.waitFor(AuthToken,15000);
+                }catch(error){
+                    console.log("No auth token reply yet. Retrying.",error);
+                    continue;
+                }
+                if(reply.offline){
+                    console.log(`Offline. Retrying to get auth token (attempt ${attempt})`);
+                    await waitForOnlineOrDelay(Math.min(2000 * attempt, 10000));
+                    continue;
+                }
+                result = reply;
+            }
             const token = result.authToken;
             await this.refreshCurrentUserIfNeeded(token);
             return token;
@@ -241,6 +271,10 @@ export class AppHelperSettingsDashboard extends AppHelperSettings{
         if(setting.id == SettingHideTextInNotifications.id){
             await ServerSetting.set(SettingHideTextInNotifications.id,value);
         }
+        if(setting.id == SettingLaunchMinimized.id){
+            // The main process needs this at startup to decide whether to show the window at all.
+            await ServerSetting.set(SettingLaunchMinimized.id,value == true || value == "true");
+        }
         await super.onSettingSaved(settingSaved);
         this.setOpenWebAppListener();
     }
@@ -396,6 +430,17 @@ export class AppDashboard extends App{
         try{
             await doIt();
         }catch(error){
+            console.log("Error loading app",error);
+            // Don't leave a modal sitting in a window nobody can see (e.g. launched minimized to tray).
+            while(document.visibilityState != "visible"){
+                await new Promise(resolve=>{
+                    const onChange = ()=>{
+                        document.removeEventListener("visibilitychange",onChange);
+                        resolve();
+                    };
+                    document.addEventListener("visibilitychange",onChange);
+                });
+            }
             await ControlDialogOk.showAndWait({title:"Error Loading Join Desktop",text:`Couldn't load the app. (${error}). Please check your connection and try again.`,timeout:30000})
         }
     }
@@ -416,6 +461,8 @@ export class AppDashboard extends App{
     async minimizeIfNeeded(){
         const settingLaunchMinimizes = new SettingLaunchMinimized();
         const shouldMinimize = await settingLaunchMinimizes.value;
+        // Keep the main process in sync so it can start hidden next time.
+        await ServerSetting.set(SettingLaunchMinimized.id,shouldMinimize);
         if(!shouldMinimize) return;
 
         this.onMinimizeToTaskBarAppClicked(new MinimizeToTaskBarAppClicked({"hideWindowIfWindows":true}));

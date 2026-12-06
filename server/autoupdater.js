@@ -2,6 +2,17 @@ import { EventBus } from '../v2/eventbus.js';
 import { UtilServer } from './serverutil.js';
 
 const os = require('os');
+const GITHUB_REPO = "dazjjackson/JoinDesktop";
+/** Compares dotted versions numerically, so 1.10.0 is newer than 1.9.0. Returns >0 if a is newer. */
+const compareVersions = (a,b) => {
+    const partsA = `${a}`.split(".").map(part=>parseInt(part) || 0);
+    const partsB = `${b}`.split(".").map(part=>parseInt(part) || 0);
+    for(let i = 0; i < Math.max(partsA.length,partsB.length); i++){
+        const diff = (partsA[i] || 0) - (partsB[i] || 0);
+        if(diff != 0) return diff;
+    }
+    return 0;
+};
 class UpdateAvailable{
     constructor(args = {version,downloadLink}){
         Object.assign(this,args);
@@ -54,17 +65,16 @@ export class AutoUpdater{
         return (async () => {
             
             try{
-                const fetch = require('node-fetch');
                 const appInfo = await this.appInfo;
                 let appVersion = appInfo.version;
                 //appVersion = "0.0.1";
                 console.log("App Info", appInfo);
-                const fetchResult = await fetch("https://raw.githubusercontent.com/joaomgcd/JoinDesktop/master/package.json");
+                const fetchResult = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/master/package.json`,{signal:AbortSignal.timeout(10000)});
                 const packageInfoFromGithub = await fetchResult.json();
                 const versionFromGithub = packageInfoFromGithub.version;
                 console.log("Package version from github", versionFromGithub);
 
-                if(parseFloat(versionFromGithub) <= parseFloat(appVersion)) return null;
+                if(compareVersions(versionFromGithub,appVersion) <= 0) return null;
 
 
                 let downloadLinkEnd = `Join.Desktop.Setup.${versionFromGithub}.exe`;
@@ -74,7 +84,7 @@ export class AutoUpdater{
                 if(appInfo.isLinuxSystem){
                     downloadLinkEnd = `Join.Desktop-${versionFromGithub}.AppImage`;
                 }
-                const downloadLink = `https://github.com/joaomgcd/JoinDesktop/releases/download/v${versionFromGithub}/${downloadLinkEnd}`;
+                const downloadLink = `https://github.com/${GITHUB_REPO}/releases/download/v${versionFromGithub}/${downloadLinkEnd}`;
                 const urlExists = (await fetch(downloadLink,{method:"HEAD"})).status != 404
                 console.log("URL exists",downloadLink,urlExists)
                 if(!urlExists) return null;
