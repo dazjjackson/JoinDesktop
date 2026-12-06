@@ -1,149 +1,262 @@
+/* Card used both in the in-app Notifications tab and in the corner popup (body.notificationpopup). */
 .notification.card {
-	margin: 0.5rem !important;
+	margin: 6px 12px !important;
 	cursor: default;
 	overflow: visible !important;
 }
-.notification.card:hover #closebutton {
-	display: block;
-}
 .notification{
 	flex-direction: column;
-	box-shadow: 5px 5px 5px grey;
-	padding: 8px;
-	background-color: var(--theme-background-color);
-	color: var(--theme-text-color);
-	box-sizing: initial;
+	box-sizing: border-box;
 	position: relative;
 	align-self: center;
-	min-width: 300px;
 	width: 500px;
-	max-width: 85%;
-}
-#closebutton{
-	position: absolute;
-	height: 13px;
-	top: 4px;
-	right: 4px;
-	padding: 4px;
-	opacity: 0.5;
-	cursor: pointer; cursor: hand;
-	display:none;
-	z-index: 80;
-	transition: all 0.3s ease;
-}
-#closebutton:hover {
-	opacity: 1;
-	background-color: var(--theme-background-color-panel);
-}
-.notificationBody{
-	display:flex;
+	max-width: calc(100% - 24px);
+	padding: 10px 12px 8px;
 	background-color: var(--theme-background-color);
-	margin: 8px 0px 8px 0px;
-	cursor: pointer;
+	color: var(--theme-text-color);
+	border: 1px solid var(--theme-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-2);
 }
-.notificationright{
-	display:flex;
-	flex-direction: column;
-	flex-grow: 1;
-	margin: 8px;
-	width: 0px;
-}
-.notificationtitle{
-	font-family: var(--font-family);
-	flex-grow: 1;
-	font-weight: bold;
-}
-.notificationtext{
-	word-wrap: break-word;
-	font-family: var(--font-family);
-	color: var(--theme-accent-color-lowlight);
-	overflow:hidden;
-	line-height:1.5em;
-}
-.notificationmessageimage{
-	width: 100px;
-}
-.notificationdate{
+
+/* Header: "App · Device" and the dismiss button */
+.notificationTop{
 	display: flex;
 	align-items: center;
+	min-height: 22px;
 	font-family: var(--font-family);
-	color: var(--theme-accent-color-lowlight);
-	margin-left: auto;
-	font-size: small;
+}
+.notificationtopleft{
+	flex-grow: 1;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	color: var(--theme-text-muted);
+	font-size: 12px;
+}
+.appname{
+	align-self: center;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.notificationseparator{
+	margin: 0 6px;
+}
+.notificationdevice{
+	margin-left: 0;
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.notificationclosebutton{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	cursor: pointer;
+	color: var(--theme-text-muted);
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+.notificationclosebutton svg{
+	fill: currentColor;
+}
+.notificationclosebutton:hover{
+	background-color: var(--theme-background-color-hover);
+	color: var(--theme-text-color);
+}
+
+/* Body: icon, title, text */
+.notificationBody{
+	display: flex;
+	margin: 6px 0 4px;
+	cursor: pointer;
+	background-color: transparent;
 }
 .notificationleft{
 	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	margin: 8px;
+	flex-shrink: 0;
+	margin: 0 10px 0 0;
 }
 .notificationicon{
-	width: 48px;
-	height: 48px;
+	width: 40px;
+	height: 40px;
 	border-radius: 50%;
+	object-fit: cover;
 }
 .notificationiconstatusbar{
 	position: absolute;
 	top: 24px;
-	right: -5px;
-	width: 30px;
+	right: -4px;
+	width: 20px;
+	border-radius: 50%;
+	background-color: var(--theme-background-color);
 }
-.notificationimage{
-	border-top: 1px solid #e6e6e6;
-	border-bottom: 1px solid #e6e6e6;
-	margin-top: 10px;
-	width: 100%;
-}
-.notificationbuttons{
-	display:flex;
-	flex-direction: row;
-	flex-wrap: wrap;
-	justify-content: flex-start;
-	margin-bottom: 16px;
-}
-.appname{
-	align-self: center;
-	margin-right: 8px;
-	font-size: small;
-}
-.notificationdevice{
-	margin-left: 8px;
-	font-size: small;
-}
-.notificationTop{
+.notificationright{
 	display: flex;
-	font-family: var(--font-family);
-}
-.notificationtopleft{
+	flex-direction: column;
 	flex-grow: 1;
-	display: flex;
-	color: gray;
-	align-items: center;
-}
-.notificationclosebutton{
-	cursor: pointer;
-	font-size: x-large;
-}
-.notificationclosebutton:hover{
-	background-color: var(--theme-accent-color-light);
+	margin: 0;
+	width: 0px;
+	min-width: 0;
 }
 #textanddate{
 	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+.notificationtitle{
+	font-family: var(--font-family);
+	flex-grow: 1;
+	min-width: 0;
+	font-weight: 600;
+	font-size: 14px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.notificationdate{
+	margin-left: auto;
+	font-family: var(--font-family);
+	color: var(--theme-text-muted);
+	font-size: 12px;
+	white-space: nowrap;
+}
+.notificationtext{
+	margin-top: 2px;
+	font-family: var(--font-family);
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--theme-text-muted);
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-line-clamp: 6;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.notificationmessageimage{
+	max-width: 100%;
+	width: 100px;
+	border-radius: var(--radius-sm);
+}
+
+/* Attached image */
+.notificationimage{
+	display: block;
+	width: 100%;
+	max-height: 160px;
+	margin-top: 8px;
+	object-fit: cover;
+	border: none;
+	border-radius: var(--radius-md);
+}
+
+/* Actions */
+.notificationbuttons{
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 6px;
+	margin: 6px 0 2px;
+}
+.notificationbuttons .buttontextwrapper{
+	padding: 4px 12px;
+	border-radius: var(--radius-pill);
+	border: 1px solid var(--theme-border);
+}
+.notificationbuttons .buttontext{
+	margin: 0;
+	font-size: 12px;
+	font-weight: 600;
+}
+.notificationbuttons .buttontextwrapper:hover{
+	background-color: var(--theme-accent-tint);
+}
+
+/* Quick reply */
+#reply{
+	display: flex;
+	align-items: center;
+	margin-top: 8px;
+}
+#reply .materialinput{
+	flex: 1;
+}
+#reply input:not([type=checkbox]){
+	font-size: 14px;
+	padding: 6px 6px 6px 4px;
+}
+#reply input:not([type=checkbox]) ~ label{
+	font-size: 13px;
+	top: 6px;
+}
+#reply input:focus ~ label,
+#reply input:not([type=checkbox]):valid ~ label{
+	top: -10px;
+	font-size: 11px;
+}
+#send{
+	cursor: pointer;
+	display: flex;
+	padding: 4px;
+	border-radius: 50%;
+}
+#send:hover{
+	background-color: var(--theme-accent-tint);
+}
+#send svg{
+	fill: var(--theme-accent-color);
 }
 #clearAllNotificationButtonIcon {
 	height: 100%;
-		width: 100%;
-		background: url('icons/clear_all.png') center/60% 60% no-repeat;
+	width: 100%;
+	background: url('icons/clear_all.png') center/60% 60% no-repeat;
 }
 
-#reply{
-	display: flex;
+/* ---- Corner popup: compact and see-through around the cards ---- */
+body.notificationpopup,
+body.notificationpopup #notificationscontent{
+	background-color: transparent;
 }
-
-#send{
+body.notificationpopup #notificationscontent{
+	padding-top: 0;
+	overflow-x: hidden;
+}
+body.notificationpopup .notification{
+	width: 360px;
+	max-width: none;
+	box-shadow: var(--shadow-3);
+}
+body.notificationpopup .notificationdate{
+	display: none;
+}
+body.notificationpopup .notificationtext{
+	-webkit-line-clamp: 3;
+}
+body.notificationpopup .notificationimage{
+	max-height: 120px;
+}
+.popupmore{
+	align-self: center;
+	margin: 0 12px 6px;
+	padding: 3px 12px;
+	border-radius: var(--radius-pill);
+	background-color: var(--theme-background-color);
+	color: var(--theme-text-muted);
+	border: 1px solid var(--theme-border);
+	box-shadow: var(--shadow-1);
+	font-family: var(--font-family);
+	font-size: 12px;
+	font-weight: 600;
 	cursor: pointer;
 }
-#send svg{
-	fill: black;
+.popupmore:hover{
+	color: var(--theme-text-color);
 }

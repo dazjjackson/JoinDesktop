@@ -157,6 +157,12 @@ export class UtilDOM{
         }
     }
     static setCssVariable(name,value){
+        if(value === undefined || value === null || value === ""){
+            // Don't write the text "undefined" into the variable (e.g. a theme without a text color).
+            // Removing it lets the default from global.css apply.
+            document.documentElement.style.removeProperty(`--${name}`);
+            return;
+        }
         document.documentElement.style.setProperty(`--${name}`, value);
     }
     static setCssVhVariableAndListenToWindowChanges(){

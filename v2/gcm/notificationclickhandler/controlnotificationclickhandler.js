@@ -61,14 +61,17 @@ export class ControlNotificationClickHandler extends Control{
         this._hideFAB = value;
     }
     get notificationsListSize(){
-        let firstNotificationWidth = 0;
-        if(this.notificationsElement.length > 0){
-            firstNotificationWidth = this.notificationsElement.firstElementChild.clientWidth;
+        // Width of the first card plus its side margins (the old check used .length on an element, so it always fell back to 500).
+        let width = 0;
+        const first = this.notificationsElement.firstElementChild;
+        if(first){
+            const style = getComputedStyle(first);
+            width = first.offsetWidth + (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
         }
-        if(firstNotificationWidth == 0){
-            firstNotificationWidth = 500;
+        if(!width){
+            width = 384;
         }
-        return {width:firstNotificationWidth,height:this.notificationsElement.clientHeight+10};
+        return {width,height:this.notificationsElement.clientHeight+10};
     }
     get backgroundColor(){
         return this._backgroundColor;

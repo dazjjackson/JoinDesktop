@@ -413,7 +413,9 @@ export class AppDashboard extends App{
         const query = Util.getQueryObject();
         
         const doIt = async () =>{
-            if(!query.notificationpopup){            
+            // Lets the stylesheets tell the corner popup window apart from the main window.
+            document.body.classList.toggle("notificationpopup",query.notificationpopup ? true : false);
+            if(!query.notificationpopup){
                 await this.minimizeIfNeeded();
                 await super.load();
                 await this.showNewVersionInfo();

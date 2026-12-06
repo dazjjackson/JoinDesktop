@@ -11,6 +11,8 @@ class RequestResize{
         this.height = height;
     }
 }
+class RequestFocusWindow{}
+const MAX_VISIBLE_NOTIFICATIONS = 4;
 class MouseLeave{}
 class MouseEnter{}
 /** @type {AppDashboard} */
@@ -40,9 +42,14 @@ export class AppDashboardNotifications extends AppHelperBase{
     async onNotificationInfos(notificationInfos){
         if(!this.controlNotifications) return;
 
-        const options = notificationInfos.options;
-        if(!options) return;
+        if(!notificationInfos.options) return;
 
+        // Oldest first, so the newest ones are the ones kept when there are too many to show.
+        const allOptions = [...notificationInfos.options].sort((a,b)=>(a.timeCreated || 0) - (b.timeCreated || 0));
+
+        // Don't let a burst of notifications fill the screen. Show the newest ones and say how many are hidden.
+        const hiddenCount = Math.max(0,allOptions.length - MAX_VISIBLE_NOTIFICATIONS);
+        const options = hiddenCount > 0 ? allOptions.slice(-MAX_VISIBLE_NOTIFICATIONS) : allOptions;
         for(const optionsSingle of options){
             optionsSingle.device = await app.getDevice(optionsSingle.senderId);            
             optionsSingle.canClose = true;
@@ -54,6 +61,14 @@ export class AppDashboardNotifications extends AppHelperBase{
         const {NotificationInfo} = await import("./v2/notification/notificationinfo.js")
         this.controlNotifications.notifications = options.map(optionsSingle=>new NotificationInfo(optionsSingle,optionsSingle.device));
         await this.controlNotifications.render();
+        if(hiddenCount > 0){
+            const more = document.createElement("div");
+            more.className = "popupmore";
+            more.textContent = `+${hiddenCount} more`;
+            more.title = "Open Join to see all notifications";
+            more.onclick = () => ServerEventBus.post(new RequestFocusWindow());
+            this.controlNotifications.notificationsElement.appendChild(more);
+        }
         await Util.sleep(50);
         ServerEventBus.post(new RequestResize(this.controlNotifications.notificationsListSize));
     }

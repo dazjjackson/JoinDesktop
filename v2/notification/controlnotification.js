@@ -89,7 +89,7 @@ export class ControlNotification extends Control{
         }else{
             UtilDOM.hide(this.buttonsElement);
         }
-        const deviceName = this.notification.device ? this.notification.device.deviceName : "Uknown Device";
+        const deviceName = this.notification.device ? this.notification.device.deviceName : "Unknown Device";
         this.deviceElement.innerHTML = deviceName;
 
         this.bodyElement.onclick = async e => await EventBus.post(new RequestNotificationAction({},this.notification));
