@@ -6,9 +6,9 @@
 	align-items: flex-end;
 	margin-top: 12px;
 	margin-bottom: 6px;
-	z-index:50;
-    margin-left: 1em;
-    margin-right: 1em;
+	z-index: 50;
+	margin-left: 16px;
+	margin-right: 16px;
 }
 .smsmessagecontainer.sent {
 	justify-content: flex-end;
@@ -24,34 +24,62 @@
 	margin-top: 0px;
 }
 
-.smssenderpicture{	
-	height: 42px;
-	border-radius: 100%;
+.smssenderpicture{
+	width: 34px;
+	height: 34px;
+	object-fit: cover;
+	border-radius: 50%;
 	margin-right: 8px;
 }
+/* Letters on a name-based color, for senders without a photo */
+.smssenderinitials{
+	width: 34px;
+	height: 34px;
+	margin-right: 8px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: white;
+	font-size: 14px;
+	font-weight: 600;
+	user-select: none;
+}
+
+/* Bubbles. Mine use the accent color, theirs a neutral surface, so the text always contrasts. */
 .smsmessage {
-	padding: 8px 14px 8px 14px;
-	background-color: var(--theme-background-color);
-	border-radius: 4px;
+	padding: 8px 14px 6px 14px;
 	display: flex;
 	position: relative;
-	margin-left: 16px;
-	margin-right: 0;
 	flex-direction: column;
 	min-width: 0;
-	border-radius: 24px;
-	max-width: calc(60% + 40px);
+	border-radius: 18px;
+	max-width: min(75%, 520px);
+	line-height: 1.4;
+	margin-left: 0;
+	margin-right: 0;
+	background-color: var(--theme-accent-color);
+	color: var(--theme-text-color-on-accent);
+}
+.sent .smsmessage {
+	border-bottom-right-radius: 6px;
 }
 .received .smsmessage {
-	background-color: var(--theme-accent-color-light);
-	margin-left: 0;
-	margin-right: 16px;
+	background-color: var(--theme-background-color);
+	color: var(--theme-text-color);
+	border: 1px solid var(--theme-border);
+	border-bottom-left-radius: 6px;
+	box-shadow: var(--shadow-1);
 }
 .smsmessagesender{
 	font-weight: bold;
 }
 .received a {
-	color: var(--theme-background-color);
+	color: var(--theme-accent-color);
+}
+.sent a {
+	color: inherit;
+	text-decoration: underline;
 }
 .smsbubbletriangle {
 	position: relative;
@@ -62,24 +90,26 @@
 }
 .smsmessagetext {
 	word-wrap: break-word;
-	font-size: 16px;
+	overflow-wrap: anywhere;
+	font-size: 15px;
 }
 .smsmessagesubject {
 	word-wrap: break-word;
-	font-size: 16px;
+	font-size: 15px;
 	font-weight: bold;
 }
 .smsmessagesubject.hidden  {
 	display: none;
 }
 .smsmessageattachment  {
-	font-size: 16px;
+	font-size: 15px;
 }
 .smsmessageattachment svg {
 	vertical-align: middle;
 }
 .smsmessageattachment img  {
-	max-width: 90%;
+	max-width: 100%;
+	border-radius: var(--radius-md);
 }
 .smsmessageattachment a  {
 	cursor: pointer;
@@ -95,10 +125,11 @@
 }
 .smsmessagedate {
 	flex-grow: 1;
-	color: var(--theme-accent-color-lowlight);
+	color: inherit;
+	opacity: 0.7;
 	margin-top: 2px;
-    text-align: left;
-    font-size: 75%;
+	text-align: left;
+	font-size: 11px;
 }
 .smsmessagebottom {
 	align-items: baseline;

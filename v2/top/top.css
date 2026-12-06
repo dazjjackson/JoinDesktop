@@ -30,9 +30,28 @@
     cursor: pointer;
     display: none;
 }
+/* Back arrow and menu button: a real button with room around it, instead of a bare icon at the window edge */
+#imageback,
+#imagemenu{
+    box-sizing: content-box;
+    flex-shrink: 0;
+    padding: 6px;
+    margin-left: 6px;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+}
+#imageback:hover,
+#imagemenu:hover{
+    background-color: var(--theme-accent-tint);
+}
+#imageback:hover,
+#imagemenu:hover{
+    fill: var(--theme-text-color);
+}
 #toptabs{
     display: flex;
     align-items: stretch;
+    min-width: 0;
 }
 #toptabs>*{
     position: relative;
@@ -41,7 +60,10 @@
     justify-content: center;
     box-sizing: border-box;
     height: 52px;
-    padding: 0 14px;
+    /* Tabs give up some padding when the back arrow (or a narrow window) takes room, instead of overflowing */
+    flex: 0 1 auto;
+    min-width: 36px;
+    padding: 0 clamp(6px, 1.7vw, 14px);
     transition: background-color var(--transition-fast);
 }
 #toptabs>*:hover{
@@ -74,6 +96,7 @@
 	display: flex;
 	align-items: center;
 	flex-grow: 1;
+	min-width: 0;
 }
 #headerleft>*{
     -webkit-app-region: no-drag;
@@ -184,7 +207,7 @@
         display: block;
     }
     #header{
-	    padding-left: 16px;
+	    padding-left: 4px;
 	    padding-right: 8px;
     }
     #imagehome{

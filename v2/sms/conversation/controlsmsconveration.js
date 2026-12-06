@@ -2,6 +2,7 @@ import { Control } from "../../control.js"
 import { UtilDOM } from "../../utildom.js";
 import { EventBus } from "../../eventbus.js";
 import { SMSConversation } from "./smsconversation.js";
+import { ControlSMSThread } from "../thread/controlsmsthread.js";
 
 export class ControlSMSConversation extends Control{ 
     constructor(){
@@ -211,8 +212,25 @@ export class ControlSMSMessage extends Control{
         UtilDOM.addOrRemoveClass(this.containerElement,this.isLastMultiple && this.multipleReceived,"lastofmultiple");
         UtilDOM.addOrRemoveClass(this.containerElement,!this.isLastMultiple && this.multipleReceived,"oneofmultiple");
         UtilDOM.addOrRemoveClass(this.containerElement, this.isFirstMultiple && received ,"firstofmultiple");
+        // The same element is rendered again on every refresh, so remove any initials added before.
+        this.senderPictureContainerElement.querySelectorAll(".smssenderinitials").forEach(element=>element.remove());
         if(received){
-            this.senderPictureElement.src = this.smsMessage.contact.photo;
+            const contact = this.smsMessage.contact;
+            const photo = contact ? contact.photo : null;
+            const initials = ControlSMSThread.getInitials(contact ? contact.name : null);
+            if(photo){
+                this.senderPictureElement.src = photo;
+            }else{
+                // No photo: src was set to "undefined", which showed a broken image icon.
+                UtilDOM.hide(this.senderPictureElement);
+                if(initials){
+                    const initialsElement = document.createElement("div");
+                    initialsElement.className = "smssenderinitials";
+                    initialsElement.textContent = initials;
+                    initialsElement.style.backgroundColor = ControlSMSThread.getColorForName(contact.name);
+                    this.senderPictureContainerElement.appendChild(initialsElement);
+                }
+            }
         }
         
         this.senderElement.innerHTML = received ?  this.smsMessage.contact.name :  "You" ;
