@@ -24,6 +24,26 @@ const storeWindowBounds = new Store({
     defaults: {}
 });
 
+/**
+ * The local server has no authentication: the phone and the Join website talk to it with a bare POST,
+ * and the Android app has no way to prove who it is. We can't add a shared secret without breaking those.
+ * What we *can* close is the browser case: any webpage open in the same Chrome/Edge/Firefox as the user
+ * could otherwise silently POST to 127.0.0.1 and have the app run a Tasker command, write the clipboard,
+ * etc. Only a browser sends an Origin header, so we reject any request whose Origin isn't Join's own site.
+ * Requests with no Origin header (the phone, curl, Tasker, IFTTT, the OAuth redirect) are left untouched.
+ */
+const ALLOWED_PUSH_ORIGINS = [
+    "https://joinjoaomgcd.appspot.com",
+    // Used by Join's own local dev server (v2/api/apiserver.js). Harmless to allow: both are loopback already.
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+];
+const isAllowedOrigin = origin => {
+    if(!origin) return true;
+
+    return ALLOWED_PUSH_ORIGINS.includes(origin);
+};
+
 class ResponseAppVersion{
     constructor(platform,version){
         this.platform = platform;
@@ -112,12 +132,15 @@ class Server{
             show: !startHidden,
             webPreferences: {
               contextIsolation: true,
-              preload: path.join(__dirname, '../preload.js'),
-              allowRunningInsecureContent: true
+              preload: path.join(__dirname, '../preload.js')
+              // allowRunningInsecureContent used to be set here, but it only affects https pages loading
+              // mixed http content; this window only ever loads our own local index.html over file://, so
+              // it did nothing and is removed.
             }
         }
         Object.assign(args,bounds);
         const mainWindow = new BrowserWindow(args)
+        UtilServer.hardenWindow(mainWindow);
         mainWindow.on("close",()=>{
             // The un-maximized, un-minimized size. Stored as it is: this used to subtract 16px and add 8px to
             // compensate for invisible borders that older Electron versions reported, but current ones don't,
@@ -448,15 +471,28 @@ class Server{
         }
     }
     async onRequest(req, res){
-        res.setHeader("Access-Control-Allow-Origin","*")
-        res.setHeader("Access-Control-Allow-Methods","*")
-        res.setHeader("Access-Control-Allow-Headers","*")
         var queryData = url.parse(req.url, true).query;
 
         console.log(req.method,req.url)
         const code = queryData.code;
         if(code){
+            // This is the browser navigating here after a Google sign-in redirect, not a fetch() call,
+            // so there's no Origin header to check and CORS headers don't apply.
             return await this.handleAuthenticationRequest({code:queryData.code,res})
+        }
+
+        const origin = req.headers.origin;
+        if(!isAllowedOrigin(origin)){
+            console.log(`Rejecting request from disallowed origin: ${origin}`);
+            res.writeHead(403);
+            res.end(JSON.stringify({success:false,error:"Origin not allowed"}));
+            return;
+        }
+        if(origin){
+            // Only echoed back for the origins we actually allow, never a wildcard.
+            res.setHeader("Access-Control-Allow-Origin",origin)
+            res.setHeader("Access-Control-Allow-Methods","POST")
+            res.setHeader("Access-Control-Allow-Headers","Content-Type")
         }
 
         try{

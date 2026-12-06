@@ -95,7 +95,29 @@ export class UtilServer{
             return false;
         }
     }
-    static openUrlOrFile(urlOrFile,needsFilePrefix){        
+    /**
+     * Applies security defaults shared by every window we create (the main window and the notification
+     * popup): any window.open()/target=_blank is sent to the system browser instead of becoming a new
+     * in-app Electron window, and the window itself can never be navigated away from our own index.html.
+     * Neither should ever trigger in normal use (nothing in the app navigates the window itself), this is
+     * just a safety net in case something unexpected ever tries to.
+     */
+    static hardenWindow(window){
+        const { shell } = require('electron');
+
+        window.webContents.setWindowOpenHandler(({url})=>{
+            shell.openExternal(url);
+            return {action:"deny"};
+        });
+        window.webContents.on("will-navigate",(event,url)=>{
+            if(url.startsWith("file://")) return;
+
+            console.log("Blocked in-window navigation to",url);
+            event.preventDefault();
+            shell.openExternal(url);
+        });
+    }
+    static openUrlOrFile(urlOrFile,needsFilePrefix){
         const { shell } = require('electron')
         if(urlOrFile.path){
             urlOrFile = urlOrFile.path;

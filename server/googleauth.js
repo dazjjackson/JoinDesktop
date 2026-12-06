@@ -1,9 +1,50 @@
+const { safeStorage } = require('electron');
 const Store = require('./store.js');
 const REQUEST_TIMEOUT_MS = 8000;
 const authStore = new Store({
     configName: 'auth',
     defaults: null
 });
+/**
+ * auth.json holds a Google refresh token, so it's worth more than a setting. We encrypt it at rest with
+ * Electron's safeStorage (tied to the OS login, e.g. DPAPI on Windows) when it's available, and fall back
+ * to the old plain-JSON format where it isn't (e.g. Linux with no keyring unlocked).
+ * A file from an older version (plain JSON) is read as-is and silently re-encrypted on the next write.
+ *
+ * Deliberately using the sync safeStorage methods (encryptString/decryptString), not the newer async
+ * ones Electron now recommends: GoogleAuth.authData is read and written synchronously throughout this
+ * file and server.js, often right before the app quits (sign-out, token revoked). Making it async would
+ * risk losing a write that's still in flight, which matters far more here than a deprecation warning.
+ * The sync methods aren't going away without a replacement; revisit if Electron ever removes them.
+ */
+const readAuthData = () => {
+    const raw = authStore.getData();
+    if(!raw || !raw.encrypted) return raw;
+
+    if(!safeStorage.isEncryptionAvailable()){
+        console.log("Can't decrypt stored auth data: OS encryption isn't available. Signing out.");
+        return null;
+    }
+    try{
+        const buffer = Buffer.from(raw.data,"base64");
+        return JSON.parse(safeStorage.decryptString(buffer));
+    }catch(error){
+        console.log("Couldn't decrypt stored auth data",error);
+        return null;
+    }
+};
+const writeAuthData = value => {
+    if(!value){
+        authStore.setData(null);
+        return;
+    }
+    if(!safeStorage.isEncryptionAvailable()){
+        authStore.setData(value);
+        return;
+    }
+    const encrypted = safeStorage.encryptString(JSON.stringify(value)).toString("base64");
+    authStore.setData({encrypted:true,data:encrypted});
+};
 class AuthData{
     constructor(raw){
         if(raw == null) return;
@@ -84,7 +125,7 @@ class GoogleAuth{
                 console.log("Couldn't refresh access token",refreshResultObject);
                 if(refreshResultObject && refreshResultObject.error == "invalid_grant"){
                     // Access was revoked. Treat as signed out so the user is asked to sign in again.
-                    authStore.setData(null);
+                    writeAuthData(null);
                 }
                 return null;
             }
@@ -98,8 +139,7 @@ class GoogleAuth{
         }
     }
     static get authData(){
-        const raw = authStore.getData();
-        return new AuthData(raw);
+        return new AuthData(readAuthData());
     }
     static set authData(value){
         const expires_in = value.expires_in;
@@ -107,8 +147,8 @@ class GoogleAuth{
 
         const now = new Date().getTime();
 
-        value.expires_on = now + ((expires_in- 300)*1000) 
-        authStore.setData(value);
+        value.expires_on = now + ((expires_in- 300)*1000)
+        writeAuthData(value);
     }
 }
 exports.GoogleAuth = GoogleAuth;

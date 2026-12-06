@@ -82,15 +82,14 @@ class WindowNotifications extends Array{
             transparent: true,
             webPreferences: {
                 contextIsolation: true,
-                enableRemoteModule: false,
-                preload: path.join(__dirname, '../preload.js'),
-                allowRunningInsecureContent: true
+                preload: path.join(__dirname, '../preload.js')
             }
         }
         // console.log("Creating window for notification",args)
-        
+
         const request = EventBus.waitFor(RequestNotificationInfo,3000);
         this.window = new BrowserWindow(args)
+        UtilServer.hardenWindow(this.window);
         // this.window.showInactive();
         this.window.loadFile('index.html',{ query: { notificationpopup: true }});
         if(debugging){
