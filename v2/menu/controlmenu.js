@@ -282,6 +282,10 @@ export class ControlMenuEntry extends Control{
             UtilDOM.hide(this.iconElement);
         }
         this.labelElement.innerHTML= this.menuEntry.label;
+        if(this.hideLabel && this.menuEntry.label){
+            // Icon-only entries (like the header tabs) need a text hint.
+            this.menuElement.title = this.menuEntry.label;
+        }
         this.menuElement.onclick = e => EventBus.post(this.menuEntry);
     }
     get isSelected(){

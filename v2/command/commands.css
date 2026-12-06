@@ -24,14 +24,14 @@
     height: 30px !important;
     line-height: 30px !important;
     margin: 5px;
-    font-family: 'Roboto', sans-serif;
-    border-radius: 4px;
+    font-family: var(--font-family);
+    border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.25s ease-out,opacity 0.25s ease-out, box-shadow 0.25s ease-out;
     text-transform: uppercase;
     letter-spacing: .5px;
-    font-size: 75%; 
-    box-shadow: 4px 2px 5px #888888;
+    font-size: 75%;
+    box-shadow: var(--shadow-1);
     overflow-y: hidden;
     overflow-x: hidden;
 }
@@ -76,8 +76,11 @@
         background-color: transparent;
         align-items: center;
         display: flex;
-        width: 100%;
+        box-sizing: content-box;
+        width: calc(100% - 32px);
+        margin: 1px 8px;
         padding: 8px;
+        border-radius: var(--radius-md);
         box-shadow: none;
         text-transform: none;
         color: unset;
@@ -102,15 +105,21 @@
     }
     .buttonlinkextended{
         display: block;
-        color: var(--theme-accent-color-lowlight);
-        font-size: 18px;
+        color: var(--theme-text-color);
+        font-size: 15px;
         font-weight: 400;
         text-align: initial;
         flex-grow: 1;
-        min-width: 350px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     .commandiconwrapper{
         display: block;
+        flex-shrink: 0;
+        margin-right: 16px;
+        margin-left: 8px;
     }
     .commandiconwrapper svg, .commandiconwrapper img{
         height: 24px;
@@ -160,5 +169,6 @@
     }
     .devicebutton{
         width: auto;
+        margin-right: 16px;
     }
 }

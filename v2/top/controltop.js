@@ -84,6 +84,9 @@ export class ControlTop extends Control{
     }
     set versionNumber(versionNumber){
        this.versionElement.innerHTML = `v${versionNumber}`;
+       if(this.imageHomeElement){
+           this.imageHomeElement.title = `Join Desktop v${versionNumber}`;
+       }
     }
     async hideMessage(){
         await this.setMessage(null);

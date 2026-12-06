@@ -158,6 +158,8 @@ export class ControlDevice extends Control{
         this.deviceWarningElement = await this.$(".devicewarningcontainer");
 
         this.deviceNameElement.innerHTML = this.device.isMyDevice ? `This Device (${this.device.deviceName})` : this.device.deviceName;
+        // The name is clamped to 2 lines, so show it in full on hover.
+        this.deviceNameElement.title = this.deviceNameElement.textContent;
         this.deviceIconElement.src = this.device.getIcon();
         await this.setIsSelected(this.isSelected);
         this.updateLocalNetwork();

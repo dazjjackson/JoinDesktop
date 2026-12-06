@@ -49,13 +49,13 @@
 	width: 0px;
 }
 .notificationtitle{
-	font-family: 'Roboto', sans-serif;
+	font-family: var(--font-family);
 	flex-grow: 1;
 	font-weight: bold;
 }
 .notificationtext{
 	word-wrap: break-word;
-	font-family: 'Roboto', sans-serif;
+	font-family: var(--font-family);
 	color: var(--theme-accent-color-lowlight);
 	overflow:hidden;
 	line-height:1.5em;
@@ -66,7 +66,7 @@
 .notificationdate{
 	display: flex;
 	align-items: center;
-	font-family: 'Roboto', sans-serif;
+	font-family: var(--font-family);
 	color: var(--theme-accent-color-lowlight);
 	margin-left: auto;
 	font-size: small;
@@ -113,7 +113,7 @@
 }
 .notificationTop{
 	display: flex;
-	font-family: 'Roboto', sans-serif;
+	font-family: var(--font-family);
 }
 .notificationtopleft{
 	flex-grow: 1;
