@@ -243,6 +243,11 @@ body.notificationpopup .notificationtext{
 body.notificationpopup .notificationimage{
 	max-height: 120px;
 }
+.popupfooter{
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+}
 .popupmore{
 	align-self: center;
 	margin: 0 12px 6px;

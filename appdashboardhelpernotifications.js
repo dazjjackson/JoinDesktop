@@ -61,16 +61,43 @@ export class AppDashboardNotifications extends AppHelperBase{
         const {NotificationInfo} = await import("./v2/notification/notificationinfo.js")
         this.controlNotifications.notifications = options.map(optionsSingle=>new NotificationInfo(optionsSingle,optionsSingle.device));
         await this.controlNotifications.render();
-        if(hiddenCount > 0){
-            const more = document.createElement("div");
-            more.className = "popupmore";
-            more.textContent = `+${hiddenCount} more`;
-            more.title = "Open Join to see all notifications";
-            more.onclick = () => ServerEventBus.post(new RequestFocusWindow());
-            this.controlNotifications.notificationsElement.appendChild(more);
+        if(allOptions.length > 1 || hiddenCount > 0){
+            const footer = document.createElement("div");
+            footer.className = "popupfooter";
+            if(allOptions.length > 1){
+                const dismissAll = document.createElement("div");
+                dismissAll.className = "popupmore";
+                dismissAll.textContent = "Dismiss all";
+                dismissAll.title = "Dismiss all notifications everywhere";
+                dismissAll.onclick = () => this.dismissAll(allOptions);
+                footer.appendChild(dismissAll);
+            }
+            if(hiddenCount > 0){
+                const more = document.createElement("div");
+                more.className = "popupmore";
+                more.textContent = `+${hiddenCount} more`;
+                more.title = "Open Join to see all notifications";
+                more.onclick = () => ServerEventBus.post(new RequestFocusWindow());
+                footer.appendChild(more);
+            }
+            this.controlNotifications.notificationsElement.appendChild(footer);
         }
         await Util.sleep(50);
         ServerEventBus.post(new RequestResize(this.controlNotifications.notificationsListSize));
+    }
+    /**
+     * Dismisses every notification in the popup, one by one through the same path as each notification's own
+     * "Dismiss everywhere" button, so each is removed here and on the device it came from.
+     */
+    async dismissAll(allOptions){
+        const {RequestNotificationAction} = await import("./v2/notification/controlnotification.js");
+        const dismissAction = {...GCMNotificationBase.notificationDismissAction};
+        dismissAction.actionId = dismissAction.action;
+        dismissAction.text = dismissAction.title;
+        for(const options of [...allOptions]){
+            const notification = new NotificationInfo(options,options.device);
+            await EventBus.post(new RequestNotificationAction(dismissAction,notification));
+        }
     }
     async onRequestReplyMessage(request){
         ServerEventBus.post(request);
