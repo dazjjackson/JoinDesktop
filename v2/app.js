@@ -743,14 +743,17 @@ export class App{
         await dbDevices.updateSingle(device);
     }
     get toast(){
-        if(this._toast) return this._toast;
+        // Cache the promise (not just the result): several toasts are often requested at once,
+        // and each one used to create its own Toast and container, drawn on top of each other.
+        if(this._toastPromise) return this._toastPromise;
 
-        return (async ()=>{
+        this._toastPromise = (async ()=>{
             const Toast = (await import('./toast/toast.js')).Toast
-            this._toast = new Toast();
-            await this.addElement(this._toast);
-            return this._toast;
-        })()
+            const toast = new Toast();
+            await this.addElement(toast);
+            return toast;
+        })();
+        return this._toastPromise;
     }
     async showToast(args){
         try{

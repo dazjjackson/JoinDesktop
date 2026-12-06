@@ -373,6 +373,21 @@ export class AppDashboard extends App{
     async load(){
         AppContext.context.allowUnsecureContent = true;
         window.oncontextmenu = () => ServerEventBus.post(new RequestToggleDevOptions());
+        if(!Util.getQueryObject().notificationpopup){
+            // See errorHandler in index.html. Shows a short toast instead of a modal with a stack trace.
+            let lastErrorMessage = null;
+            let lastErrorTime = 0;
+            window.addEventListener("joinunexpectederror",e=>{
+                const message = `${e.detail.message}`.split("\n")[0].substring(0,160);
+                const now = Date.now();
+                // The same error often repeats in a burst. Show it once.
+                if(message == lastErrorMessage && now - lastErrorTime < 5000) return;
+
+                lastErrorMessage = message;
+                lastErrorTime = now;
+                this.showToast({text:`Something went wrong: ${message}`,isError:true});
+            });
+        }
         // AppGCMHandler.handlePushUrl = (push)=> {
         //     const url = push.url;
         //     if(!url) return;

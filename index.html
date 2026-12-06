@@ -17,7 +17,8 @@
             if(!Util.isString(e)){
                 message = e.message;
             }
-            message = `Unexpected Error: ${message}`;
+            // Full details go to the console. The user only gets a short, non-blocking message
+            // (a failed background request shouldn't throw a stack trace modal in their face).
             if(e.filename){
                 message = `${message} in file ${e.filename}`;
             }
@@ -25,10 +26,9 @@
                 message = `${message} at line ${e.lineno}`;
             }
             if(e.stack){
-                message = `${message}<br/><br/>Trace:<br/>${Util.replaceAll(e.stack,"\n","<br/>")}`;
+                console.error(e.stack);
             }
-
-			alert(message);
+            window.dispatchEvent(new CustomEvent("joinunexpectederror",{detail:{message:`${message}`}}));
 		}
         window.onerror = errorHandler;
 		window.onunhandledrejection = errorPromise=>errorPromise.promise.catch(errorHandler);

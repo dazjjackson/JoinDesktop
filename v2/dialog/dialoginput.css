@@ -1,11 +1,13 @@
 .dialoginput{
-    padding: 8px;
+    padding: 20px 20px 16px;
     min-width: 300px;
+    box-sizing: border-box;
 }
 .dialoginputtitle{
-    font-weight: bold;
+    font-weight: 600;
+    font-size: 17px;
 }
 .dialoginputinput{
-    margin-top: 24px;
-    margin-bottom: 8px;
+    margin-top: 28px;
+    margin-bottom: 20px;
 }

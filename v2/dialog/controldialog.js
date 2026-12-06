@@ -228,14 +228,16 @@ export class ControlDialogDialogProgress extends ControlDialog {
     getStyle(){
         return `
         .dialogprogress{
-            padding: 8px;
+            padding: 20px;
         }
         .dialogprogresstitle{
-            font-weight: bold;
+            font-weight: 600;
+            font-size: 17px;
         }
         .dialogprogresstext{
-            margin-top: 24px;
-            margin-bottom: 8px;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            color: var(--theme-text-muted);
         }
         `
     }
@@ -284,19 +286,23 @@ export class ControlDialogOk extends ControlDialog {
     getStyle(){
         return `
         .dialogok{
-            padding: 8px;
+            padding: 20px 20px 16px;
             min-width: 300px;
+            box-sizing: border-box;
             display: flex;
             flex-direction:column;
         }
         .dialogoktitle{
-            font-weight: bold;
+            font-weight: 600;
+            font-size: 17px;
         }
         .dialogoktext{
-            margin-top: 24px;
-            margin-bottom: 8px;
+            margin-top: 12px;
+            margin-bottom: 20px;
             max-height: 300px;
             overflow-y: auto;
+            line-height: 1.45;
+            color: var(--theme-text-muted);
         }
         `
     }
@@ -310,7 +316,7 @@ export class ControlDialogOk extends ControlDialog {
         this.buttonsElement.innerHTML = "";
         if(!hasCustomButtons){
             this.buttonElement = await UtilDOM.createElement({type:"div",clazz:"button",content:"OK",parent:this.buttonsElement});
-            this.buttonCancelElement = await UtilDOM.createElement({type:"div",classes:"button hidden",content:"Cancel",parent:this.buttonsElement});
+            this.buttonCancelElement = await UtilDOM.createElement({type:"div",classes:"button buttoncancel hidden",content:"Cancel",parent:this.buttonsElement});
             
             this.buttonElement.onclick = async () => {
                 if(!UtilDOM.isEnabled(this.buttonElement)) return;
