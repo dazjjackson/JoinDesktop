@@ -1,6 +1,15 @@
 {
     "changes":[
         {
+            "version": "1.2.2",
+            "log":[
+                "The local network server now only accepts requests from the Join website or from devices (like your phone), not from random webpages open in your browser",
+                "The saved Google sign-in token is now encrypted on disk",
+                "Links no longer open inside the app; they open in your regular browser",
+                "Removed an unused, outdated security setting that had no effect"
+            ]
+        } ,
+        {
             "version": "1.2.1",
             "log":[
                 "Refreshed the look of the app: header, device list, messages, settings and dialogs",
