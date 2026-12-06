@@ -206,12 +206,17 @@ export class Device{
 	async uploadFilesGoogleDrive({files,token}){
 		const googleDrive = new GoogleDrive(()=>token);
 		StatusReport.report("Uploading files via Google Drive...");
-		const uploadedFiles = await googleDrive.uploadFiles({
-			folderName: GoogleDrive.getBaseFolderForMyDevice(),
-			accountToShareTo:this.userAccount,
-			notify: false
-		}, files);
-        StatusReport.clear();
+		let uploadedFiles;
+		try{
+			uploadedFiles = await googleDrive.uploadFiles({
+				folderName: GoogleDrive.getBaseFolderForMyDevice(),
+				accountToShareTo:this.userAccount,
+				notify: false
+			}, files);
+		}finally{
+			// Otherwise a failed upload leaves "Uploading..." on screen forever.
+			StatusReport.clear();
+		}
 
 		return uploadedFiles.map(uploadedFile=>GoogleDrive.getDownloadUrlFromFileId(uploadedFile));
 	}

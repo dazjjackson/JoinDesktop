@@ -141,6 +141,9 @@ class GoogleDrive {
 					}
 				})
 				.then(function (result) {
+					if (!result || !result.id) {
+						throw new Error("Couldn't get Google Drive folder: " + getDriveErrorMessage(result));
+					}
 					return result.id;
 				});
 		};
@@ -170,6 +173,13 @@ class GoogleDrive {
 				return getFolderIdForNameAndParentId(folderName, parentId).then(setFolderIdOnOptions);
 			}
 		};
+		// Drive answers failures (expired token, no permission, over quota...) with an {error:{message}} body instead of failing the request.
+		var getDriveErrorMessage = function (result) {
+			if (result && result.error) {
+				return result.error.message || JSON.stringify(result.error);
+			}
+			return "unexpected response";
+		};
 		me.uploadFile = function (options) {
 			var file = options.file;
 			if (!file) {
@@ -180,6 +190,9 @@ class GoogleDrive {
 			console.log(file);
 			return uploadNewContent(options)
 				.then(function (uploadedFile) {
+					if (!uploadedFile || !uploadedFile.id) {
+						throw new Error("Couldn't upload to Google Drive: " + getDriveErrorMessage(uploadedFile));
+					}
 					if (options.notify) {
 						back.showNotification("Join", "Uploaded " + options.fileName);
 					}
