@@ -290,6 +290,9 @@ class GCMNewSmsReceivedBase{
 			actions.unshift(GCMNotificationBase.notificationCopyNumberAction)
 		}
 		const options = {
+			// Stable id: the same SMS delivered twice (e.g. over the local network and through the server) replaces
+			// the first popup instead of showing a second one.
+			"id": `sms=:=${gcm.senderId}=:=${gcm.number}=:=${text}`,
 			"tag": gcm.number,
 			title,
 			"body": text,

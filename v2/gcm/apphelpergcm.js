@@ -189,7 +189,7 @@ export class AppGCMHandler{
     }
     async onGCMNewSmsReceived(gcm){                
         const options = {};
-        GCMNewSmsReceivedBase.modifyNotification(options,gcm);        
+        await GCMNewSmsReceivedBase.modifyNotification(options,gcm);
         await app.showNotification(options,gcm);
     }
     static async handleLocation(gcm){
