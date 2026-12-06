@@ -86,9 +86,17 @@ export class AppGCMHandler{
         const clipboard = push.clipboard;
         if(!clipboard) return;
         
-        if(clipboard.startsWith("http")){
-            await Util.openWindow(clipboard);
+        if(!clipboard.startsWith("http")) return;
+
+        const {SettingShowLinksAsNotificationsOnly} = await import("../settings/setting.js");
+        const settingShowLinksAsNotificationsOnly = new SettingShowLinksAsNotificationsOnly();
+        const onlyShowNotification = await settingShowLinksAsNotificationsOnly.value;
+        if(onlyShowNotification){
+            console.log("Not opening clipboard link right away because of setting!");
+            return;
         }
+
+        await Util.openWindow(clipboard);
     }
     static async handlePushUrl(push,gcm){
         const url = push.url;

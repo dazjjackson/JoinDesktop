@@ -176,6 +176,8 @@ export class GCMPush extends GCMBaseApp{
 		if(!notificationAction){
 			if(push.url){
 				await Util.openWindow(push.url);
+			}else if(push.clipboard && push.clipboard.startsWith("http")){
+				await Util.openWindow(push.clipboard);
 			}
 			if(push.files){
 				for(const file of push.files){
