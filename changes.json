@@ -1,6 +1,17 @@
 {
     "changes":[
         {
+            "version": "1.2.1",
+            "log":[
+                "Refreshed the look of the app: header, device list, messages, settings and dialogs",
+                "Notification popups are now smaller and show at most 4 at a time",
+                "Unexpected errors now show a short message instead of a pop-up with a stack trace",
+                "Fixed the window getting smaller every time the app was closed",
+                "Fixed dialogs not being centered in the window",
+                "Fixed the changes shown after an update not appearing for small version bumps"
+            ]
+        } ,
+        {
             "version": "1.2.0",
             "log":[
                 "Updated to the latest Electron and removed outdated dependencies",

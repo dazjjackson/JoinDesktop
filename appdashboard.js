@@ -507,8 +507,18 @@ export class AppDashboard extends App{
         const appInfo = await this.appInfo;
         this.controlTop.versionNumber = appInfo.version;
         const key = "lastupdatelogshown";
-        const lastVersionShown = parseFloat(AppContext.context.localStorage.get(key))
-        if(lastVersionShown && lastVersionShown >= parseFloat(appInfo.version)) return;
+        const lastVersionShown = AppContext.context.localStorage.get(key);
+        // Compare each part as a number. parseFloat("1.2.1") is 1.2, the same as "1.2.0", so patch releases never showed their notes.
+        const compareVersions = (a,b) => {
+            const partsA = `${a}`.split(".").map(part=>parseInt(part) || 0);
+            const partsB = `${b}`.split(".").map(part=>parseInt(part) || 0);
+            for(let i = 0; i < Math.max(partsA.length,partsB.length); i++){
+                const diff = (partsA[i] || 0) - (partsB[i] || 0);
+                if(diff != 0) return diff;
+            }
+            return 0;
+        };
+        if(lastVersionShown && compareVersions(lastVersionShown,appInfo.version) >= 0) return;
 
         const info = await Changes.get(appInfo.version);
         if(!info) return;
