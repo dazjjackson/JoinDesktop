@@ -23,7 +23,8 @@ const stringHash = str => {
       defaults: {}
   });
 let debugging = false;
-const MAX_STORED_NOTIFICATION_AGE = 24 * 60 * 60 * 1000;
+// Notifications are kept (read or unread) across restarts, newest first, up to this many.
+const MAX_STORED_NOTIFICATIONS = 100;
 class WindowNotifications extends Array{	
 	constructor(initial){
         if(Number.isInteger(initial)){
@@ -32,25 +33,27 @@ class WindowNotifications extends Array{
 		}
         super();
         EventBus.register(this);
-        const now = new Date().getTime();
-        const options = (storeNotifications.getData() || []).filter(option=>{
-            if(!option || option.hidden || option.wasEverHidden) return false;
-            // Don't resurrect old notifications on startup, even ones that require interaction.
-            const created = option.timeCreated || 0;
-            return (now - created) < MAX_STORED_NOTIFICATION_AGE;
+        const options = (storeNotifications.getData() || [])
+            .filter(option=>option)
+            .sort((a,b)=>(b.timeCreated || 0) - (a.timeCreated || 0))
+            .slice(0,MAX_STORED_NOTIFICATIONS);
+        // Kept for the notifications tab (with their read state), but never shown as popups again after a restart.
+        options.forEach(option=>{
+            option.wasEverHidden = true;
+            this.push(new WindowNotification(option));
         });
-        try{
-            storeNotifications.setData(options);
-        }catch(error){
-            console.log("Couldn't clean stored notifications",error);
-        }
-        options.forEach(option=>this.addNotification(new WindowNotification(option)));
+        this.persist();
     }
     /**
      * Always writes the current notifications to disk. Must never be skipped,
      * otherwise dismissals are lost and come back on the next start.
      */
     persist(){
+        const excess = this.length - MAX_STORED_NOTIFICATIONS;
+        if(excess > 0){
+            const oldest = [...this].sort((a,b)=>(a.timeCreated || 0) - (b.timeCreated || 0)).slice(0,excess);
+            Util.removeIf(this,windowNotification=>oldest.includes(windowNotification));
+        }
         try{
             storeNotifications.setData(this.storedNotifications);
         }catch(error){
@@ -224,9 +227,12 @@ class WindowNotifications extends Array{
             // will execute on page.
             return;
         }
+        // Interacting with a notification counts as having read it.
+        windowNotification.options.read = true;
+        this.persist();
         windowNotification.callActionCallback(notificationButton);
         
-        await this.closeWindowIfNoNotifications();
+        await this.sendNotificationsToPage();
         
         EventBus.post(new ResultNotificationAction(true));
     }
@@ -294,7 +300,21 @@ class WindowNotifications extends Array{
         if(!windowNotification) return;
 
         console.log("Hiding",windowNotification)
+        // Closing a popup with the X marks it as read. It stays in the notifications tab until it's deleted.
         windowNotification.hidden = true;
+        windowNotification.options.read = true;
+        this.persist();
+        await this.sendNotificationsToPage();
+    }
+    /** Marks notifications as read (or unread). No ids means all of them. */
+    async onRequestMarkNotificationsRead({ids,read}){
+        const value = read !== false;
+        this.forEach(windowNotification=>{
+            if(!ids || ids.includes(windowNotification.options.id)){
+                windowNotification.options.read = value;
+            }
+        });
+        this.persist();
         await this.sendNotificationsToPage();
     }
     async onRequestChangeNotificationDisplay(request){

@@ -1,5 +1,5 @@
 import { Control } from "../../control.js"
-import { ControlNotification } from "../../notification/controlnotification.js";
+import { ControlNotification, RequestMarkNotificationsRead } from "../../notification/controlnotification.js";
 import { NotificationInfo, NotificationInfos } from "../../notification/notificationinfo.js";
 import { UtilDOM } from "../../utildom.js";
 import { ControlFAB } from "../../fab/controlfab.js";
@@ -39,6 +39,12 @@ export class ControlNotificationClickHandler extends Control{
             this.contentElement.appendChild(this.fabElement);
         }
         
+        this.toolbarElement = await this.$("#notificationstoolbar");
+        const hasUnread = this.controlsNotifications.some(controlNotification=>controlNotification.notification.isMyNotification && !controlNotification.notification.read);
+        UtilDOM.showOrHide(this.toolbarElement,hasUnread && !this.hideToolbar);
+        const markAllReadElement = await this.$("#markallread");
+        markAllReadElement.onclick = async () => await EventBus.post(new RequestMarkNotificationsRead({ids:null,read:true}));
+
         this.notificationsElement.innerHTML = "";
         const hasElements = this.controlsNotifications.length > 0;
         UtilDOM.showOrHide(this.notificationsElement,hasElements);

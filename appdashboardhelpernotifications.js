@@ -29,6 +29,7 @@ export class AppDashboardNotifications extends AppHelperBase{
         const {ControlNotificationClickHandler} = await import("./v2/gcm/notificationclickhandler/controlnotificationclickhandler.js")
         this.controlNotifications = new ControlNotificationClickHandler();
         this.controlNotifications.hideFAB = true;
+        this.controlNotifications.hideToolbar = true;
         UtilDOM.setCssVariable("theme-background-color-panel","transparent");
         this.controlNotifications.backgroundColor = "transparent";
         await app.addElement(this.controlNotifications,app.rootElement)

@@ -612,6 +612,9 @@ export class AppDashboard extends App{
 
         await super.onRequestNotificationAction(request);
     }
+    async onRequestMarkNotificationsRead(request){
+        await ServerEventBus.post(request);
+    }
     async onNotificationsCleared(notificationsCleared){
         await ServerEventBus.post(notificationsCleared);
     }

@@ -50,6 +50,24 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+/* Read / unread state, used in the notifications tab */
+.notificationunread{
+	flex-shrink: 0;
+	box-sizing: border-box;
+	width: 10px;
+	height: 10px;
+	margin-right: 8px;
+	border-radius: 50%;
+	border: 1.5px solid var(--theme-text-muted);
+	cursor: pointer;
+}
+.notificationunread.isunread{
+	background-color: var(--theme-accent-color);
+	border-color: var(--theme-accent-color);
+}
+.notification.notificationread .notificationBody{
+	opacity: .6;
+}
 .notificationclosebutton{
 	display: flex;
 	align-items: center;

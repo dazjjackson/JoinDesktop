@@ -79,6 +79,17 @@ export class ControlNotification extends Control{
         UtilDOM.showOrHide(this.imageWrapElement,this.notification.image);
         UtilDOM.showOrHide(this.notificationCloseElement,this.notification.canClose);
         this.notificationCloseElement.onclick = async () => await EventBus.post(new RequestNotificationClose(this.notification));
+        // Read / unread marker, only for the stored notifications in the notifications tab.
+        const isRead = this.notification.read ? true : false;
+        root.classList.toggle("notificationread",isRead);
+        this.unreadElement = await this.$(".notificationunread");
+        UtilDOM.showOrHide(this.unreadElement,this.notification.isMyNotification);
+        this.unreadElement.classList.toggle("isunread",!isRead);
+        this.unreadElement.title = isRead ? "Mark as unread" : "Mark as read";
+        this.unreadElement.onclick = async e => {
+            e.stopPropagation();
+            await EventBus.post(new RequestMarkNotificationsRead({ids:[this.notification.id],read:!isRead}));
+        };
         if(this.controlsButtons){
             this.buttonsElement.innerHTML = "";
             UtilDOM.show(this.buttonsElement);
@@ -125,6 +136,13 @@ class RequestReplyMessage{
     constructor({text,notification}){
         this.text = text;
         this.notification = notification;
+    }
+}
+export class RequestMarkNotificationsRead{
+    /** @param {{ids: string[]|null, read: boolean}} args ids of null means all notifications */
+    constructor({ids,read}){
+        this.ids = ids;
+        this.read = read;
     }
 }
 export class RequestNotificationAction{
