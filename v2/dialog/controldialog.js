@@ -46,24 +46,24 @@ export class ControlDialog extends Control {
         if(!this.rendered){
             this.rendered = await this.render();
             this.rendered.classList.add("dialog");
-            this.rendered.style.left = `${position.x}px`;
-            this.rendered.style.top = `${position.y}px`;
             UtilDOM.makeInvisible(this.rendered);
-            document.body.appendChild(this.rendered);
-            const dialogBounds = UtilDOM.getElementBounds(this.rendered);
             if(position.isCenter){
-                const width = dialogBounds.right - dialogBounds.left;
-                const height = dialogBounds.bottom - dialogBounds.top;
-                const newLeft = position.x - (width/2);
-                const newTop = position.y - (height/2);
-                this.rendered.style.left = `${newLeft}px`;
-                this.rendered.style.top = `${newTop}px`;
-            }
-            const bottomDocument = UtilDOM.getElementBounds(document.body).bottom;
-            const bottomRendered = dialogBounds.bottom;
-            if(bottomRendered > bottomDocument){
-                const finalPositionY = position.y - (bottomRendered - bottomDocument) - 8;
-                this.rendered.style.top = `${finalPositionY}px`;
+                // Centered by CSS (see .dialogcentered). The old way put the dialog's left edge at the window's
+                // center, measured it (squashed, since it only had the space to its right) and shifted it by
+                // half that width, so it ended up off-center once it grew to its real size.
+                this.rendered.classList.add("dialogcentered");
+                document.body.appendChild(this.rendered);
+            }else{
+                this.rendered.style.left = `${position.x}px`;
+                this.rendered.style.top = `${position.y}px`;
+                document.body.appendChild(this.rendered);
+                const dialogBounds = UtilDOM.getElementBounds(this.rendered);
+                const bottomDocument = UtilDOM.getElementBounds(document.body).bottom;
+                const bottomRendered = dialogBounds.bottom;
+                if(bottomRendered > bottomDocument){
+                    const finalPositionY = position.y - (bottomRendered - bottomDocument) - 8;
+                    this.rendered.style.top = `${finalPositionY}px`;
+                }
             }
         }
         UtilDOM.show(this.rendered);

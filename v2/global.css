@@ -90,6 +90,16 @@ body{
   -webkit-app-region: no-drag;
   max-width: 500px;
 }
+/* Dialogs without a position are centered in the window, whatever its size */
+.dialog.dialogcentered{
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+}
 .dialogbuttons{
   display: flex;
   justify-content: flex-end;
