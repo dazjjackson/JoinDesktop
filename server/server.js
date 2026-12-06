@@ -119,22 +119,10 @@ class Server{
         Object.assign(args,bounds);
         const mainWindow = new BrowserWindow(args)
         mainWindow.on("close",()=>{
-            const bounds = mainWindow.getBounds();
-            console.log("Fetched bounds",bounds);
-            bounds.x += 8;
-            bounds.y += 8;
-            bounds.width -= 16;
-            bounds.height -= 16;
-            // if(bounds.x < 0){
-            //     const offset = bounds.x;
-            //     bounds.x = 0;
-            //     bounds.width = bounds.width + (2 * offset);
-            // }
-            // if(bounds.y < 0){
-            //     const offset = bounds.y;
-            //     bounds.y = 0;
-            //     bounds.height = bounds.height + (2 * offset);
-            // }
+            // The un-maximized, un-minimized size. Stored as it is: this used to subtract 16px and add 8px to
+            // compensate for invisible borders that older Electron versions reported, but current ones don't,
+            // so the window got 16px smaller every time the app was closed.
+            const bounds = mainWindow.getNormalBounds();
             console.log("Storing bounds",bounds);
             storeWindowBounds.setData(bounds);
             // storeSettings.set("width",)
