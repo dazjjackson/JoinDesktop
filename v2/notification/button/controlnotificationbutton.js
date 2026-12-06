@@ -33,6 +33,13 @@ export class ControlNotificationButton extends Control{
         this.textElement = await this.$("#text");
 
         this.data = this.notificationButton;
-        this.buttonElement.onclick = async e => await EventBus.post(new RequestNotificationAction(this.notificationButton,this.notification));
+        this.buttonElement.onclick = async e => {
+            if(this.notificationButton.copyText){
+                e.stopPropagation();
+                Util.setClipboardText(this.notificationButton.copyText());
+                return;
+            }
+            await EventBus.post(new RequestNotificationAction(this.notificationButton,this.notification));
+        };
     }
 }

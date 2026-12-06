@@ -111,6 +111,20 @@ export class ControlNotification extends Control{
         dismissAction.actionId = dismissAction.action;
         dismissAction.text = dismissAction.title;
         this.controlsButtons = [new ControlNotificationButton(dismissAction,this.notification)];
+        this.addCopyTextButton();
+    }
+    /** The card clamps long text, so offer a way to copy all of it. Handled locally, never sent to the device. */
+    getFullText(){
+        const n = this.notification;
+        if(n.messages && n.messages.length > 0){
+            return n.messages.map(m=>`${m.sender}: ${m.text}`).join("\n");
+        }
+        return n.text || n.body || "";
+    }
+    addCopyTextButton(){
+        if(!this.getFullText()) return;
+        const action = {action:"copytext",actionId:"copytext",title:"Copy Text",text:"Copy Text",copyText:()=>this.getFullText()};
+        this.controlsButtons.push(new ControlNotificationButton(action,this.notification));
     }
     set buttons(value){
         this.setDismissEverywhereButton();
