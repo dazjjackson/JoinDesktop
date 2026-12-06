@@ -1,6 +1,16 @@
 {
     "changes":[
         {
+            "version": "1.2.5",
+            "log":[
+                "Added a Dismiss all button to notification popups",
+                "Added an option to play a sound when a notification popup appears",
+                "Clicking a native SMS notification now brings Join to the front, and its Copy Number button works",
+                "Refreshed the look of the Push History items",
+                "Notifications now stay in the notifications tab after a restart (up to the latest 100) and have a read/unread state: closing a popup with the X marks it read, there's a read/unread dot on each card and a Mark all read button"
+            ]
+        } ,
+        {
             "version": "1.2.4",
             "log":[
                 "\"Receive Links As Notifications Only\" now also applies to links received through the clipboard",
@@ -14,12 +24,7 @@
                 "Fixed signing in from the Join website being blocked by newer browsers",
                 "Failed Google Drive file uploads now show the real error and no longer stay stuck on \"Uploading\"",
                 "Fixed files sent to devices on the local network being uploaded through Google Drive instead",
-                "A text message received twice now only shows one notification",
-                "Added a Dismiss all button to notification popups",
-                "Added an option to play a sound when a notification popup appears",
-                "Clicking a native SMS notification now brings Join to the front, and its Copy Number button works",
-                "Refreshed the look of the Push History items",
-                "Notifications now stay in the notifications tab after a restart (up to the latest 100) and have a read/unread state: closing a popup with the X marks it read, there's a read/unread dot on each card and a Mark all read button"
+                "A text message received twice now only shows one notification"
             ]
         } ,
         {

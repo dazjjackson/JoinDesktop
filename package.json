@@ -2,7 +2,7 @@
   "name": "com.joaomgcd.join",
   "productName": "Join Desktop",
   "homepage": "https://joaoapps.com/join/desktop",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "A companion app for the Join website",
   "main": "bundle/main.cjs",
   "scripts": {
