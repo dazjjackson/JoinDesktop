@@ -1,6 +1,12 @@
 {
     "changes":[
         {
+            "version": "1.2.3",
+            "log":[
+                "An existing saved Google sign-in token is now encrypted straight away on update, instead of within the next hour"
+            ]
+        } ,
+        {
             "version": "1.2.2",
             "log":[
                 "The local network server now only accepts requests from the Join website or from devices (like your phone), not from random webpages open in your browser",
