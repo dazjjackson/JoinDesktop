@@ -48,12 +48,15 @@ export class ControlTabs extends Control{
                 display: flex;
                 flex-direction: column;
             }
-            .tabtitles{  
-                box-shadow: 0 1px 5px 0 rgba(60,64,67,.15), 0 4px 4px 0 rgba(60,64,67,.10), 0 -0.1px 3px 0 rgba(60,64,67,.08);
+            .tabtitles{
+                border-bottom: 1px solid var(--theme-border);
                 z-index: 9999999;
+                flex-shrink: 0;
                 display: flex;
-                background-color: var(--theme-accent-color);
+                background-color: var(--theme-background-color);
                 justify-content: space-around;
+                padding: 0 8px;
+                overflow-x: auto;
             }
             .tabcontents{  
                 overflow-y: auto;
@@ -192,19 +195,35 @@ export class ControlTabTitle extends Control{
     getStyle(){
         return `
             .tabtitle{
-                height: 32px;
+                position: relative;
+                height: 44px;
+                box-sizing: border-box;
                 cursor: pointer;
-                font-weight: bold;
-                display: flex;                
+                font-weight: 600;
+                font-size: 14px;
+                white-space: nowrap;
+                display: flex;
                 align-items: center;
-                padding: 8px;
-                color: var(--theme-text-color-on-accent)
+                padding: 0 12px;
+                color: var(--theme-text-muted);
+                transition: background-color var(--transition-fast), color var(--transition-fast);
             }
             .tabtitle:hover{
-                background-color: var(--theme-accent-color-light)
+                background-color: var(--theme-accent-tint);
+                color: var(--theme-text-color);
             }
             .tabtitle.selected{
-                box-shadow: 0px -4px 0px var(--theme-text-color-on-accent) inset;
+                color: var(--theme-accent-color);
+            }
+            .tabtitle.selected::after{
+                content: "";
+                position: absolute;
+                left: 8px;
+                right: 8px;
+                bottom: 0;
+                height: 3px;
+                border-radius: 3px 3px 0 0;
+                background-color: var(--theme-accent-color);
             }
         `
     }

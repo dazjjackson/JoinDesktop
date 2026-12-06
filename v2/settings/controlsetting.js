@@ -249,6 +249,8 @@ export class ControlSettingContentColor extends ControlSettingContent{
         return `
             .colorsettingroot{
                 display: flex;
+                align-items: center;
+                gap: 12px;
             }
         `
     }
@@ -280,8 +282,50 @@ export class ControlSettingContentColorBoolean extends ControlSettingContent{
     }
     getStyle(){
         return `
-            .settingboolean, input{
+            .settingboolean{
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .settingboolean label{
                 cursor: pointer;
+                color: var(--theme-text-color);
+            }
+            /* Toggle switch instead of the plain browser checkbox */
+            .settingboolean input[type=checkbox]{
+                appearance: none;
+                -webkit-appearance: none;
+                position: relative;
+                flex-shrink: 0;
+                width: 40px;
+                height: 22px;
+                margin: 0;
+                border-radius: 11px;
+                cursor: pointer;
+                background-color: color-mix(in srgb, var(--theme-text-color) 28%, transparent);
+                transition: background-color var(--transition-fast);
+            }
+            .settingboolean input[type=checkbox]::after{
+                content: "";
+                position: absolute;
+                top: 3px;
+                left: 3px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background-color: white;
+                box-shadow: 0 1px 2px rgba(0,0,0,.3);
+                transition: transform var(--transition-fast);
+            }
+            .settingboolean input[type=checkbox]:checked{
+                background-color: var(--theme-accent-color);
+            }
+            .settingboolean input[type=checkbox]:checked::after{
+                transform: translateX(18px);
+            }
+            .settingboolean input[type=checkbox]:focus-visible{
+                outline: 2px solid var(--theme-accent-color);
+                outline-offset: 2px;
             }
         `
     }
@@ -292,6 +336,8 @@ export class ControlSettingContentColorBoolean extends ControlSettingContent{
         this.labelElement = await this.$("label"); 
 
         this.labelElement.innerHTML = this.setting.label;
+        // The label wasn't linked to the checkbox, so clicking the text did nothing.
+        this.labelElement.onclick = () => this.valueElement.click();
         this.valueElement.checked = await this.setting.value;
         this.settingElement.onchange = async () => await EventBus.post(new SettingSaved(this.setting,this.valueElement.checked));
     }

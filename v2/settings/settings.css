@@ -7,13 +7,18 @@
 .settings{
     background-color: var(--theme-background-color);
     margin: 16px;
-    border-radius: 4px;    
-    box-shadow: 0 2px 6px -3px black;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--theme-border);
+    box-shadow: var(--shadow-1);
+    box-sizing: border-box;
     min-width: 300px;
-    width: 70%;
-    max-width: 70%;
+    width: 100%;
+    max-width: 680px;
     overflow-y: auto;
 }
 .settings>*{
-    padding: 24px;
+    padding: 18px 22px;
+}
+.settings>*:not(:last-child){
+    border-bottom: 1px solid var(--theme-border);
 }

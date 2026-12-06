@@ -7,4 +7,6 @@
 	height: 100%;
 	flex: 1 1 auto;
 	position: relative;
+	/* Room to scroll the last conversation clear of the floating "+" button */
+	padding-bottom: 88px;
 }
