@@ -495,6 +495,14 @@ class Server{
             res.setHeader("Access-Control-Allow-Origin",origin)
             res.setHeader("Access-Control-Allow-Methods","POST")
             res.setHeader("Access-Control-Allow-Headers","Content-Type")
+            // Chrome's Private Network Access: a public https page calling localhost needs this in the preflight reply.
+            res.setHeader("Access-Control-Allow-Private-Network","true")
+            res.setHeader("Access-Control-Max-Age","600")
+        }
+        if(req.method === "OPTIONS"){
+            res.writeHead(204);
+            res.end();
+            return;
         }
 
         try{
