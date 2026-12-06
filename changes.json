@@ -1,6 +1,23 @@
 {
     "changes":[
         {
+            "version": "1.2.4",
+            "log":[
+                "\"Receive Links As Notifications Only\" now also applies to links received through the clipboard",
+                "Alt-F4 and closing the window now hide the app to the tray instead of quitting it",
+                "Dismissing one notification no longer makes the others disappear from the notifications list",
+                "A notification cleared on your phone no longer removes the other notifications",
+                "Dismiss Everywhere on a notification popup now dismisses it on your phone",
+                "Notification popups now stay above other windows",
+                "Automatic clipboard notifications now respect the native notification and timeout settings",
+                "Changing the encryption password now takes effect straight away",
+                "Fixed signing in from the Join website being blocked by newer browsers",
+                "Failed Google Drive file uploads now show the real error and no longer stay stuck on \"Uploading\"",
+                "Fixed files sent to devices on the local network being uploaded through Google Drive instead",
+                "A text message received twice now only shows one notification"
+            ]
+        } ,
+        {
             "version": "1.2.3",
             "log":[
                 "An existing saved Google sign-in token is now encrypted straight away on update, instead of within the next hour"
