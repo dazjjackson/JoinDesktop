@@ -367,7 +367,9 @@ class Server{
         const notification = new ServerNotification({
             id:"autoclipboard",
             title:"Clipboard Automatically Set",
-            text:gcm.text
+            text:gcm.text,
+            native:gcm.notificationNative,
+            timeout:gcm.notificationTimeout || undefined
         });
         notification.show().catch(error=>console.log("onGCMAutoClipboard Notification error",error));
 

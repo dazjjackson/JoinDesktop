@@ -24,6 +24,8 @@ export class ControlSettings extends Control{
             const controlSetting = new ControlSetting(setting);
             this.controlsSettings.push(controlSetting);
             const render = await controlSetting.render();
+            // Settings that don't apply right now (e.g. the timeout when using native notifications) stay hidden on every render.
+            UtilDOM.showOrHide(render,await setting.isApplicable);
             this.settingsElement.appendChild(render);
         }       
     }

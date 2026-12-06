@@ -692,6 +692,11 @@ export class AppDashboard extends App{
     }
     async onGCMAutoClipboard(gcm){
         gcm.text = await Encryption.decrypt(gcm.text);
+        // The main process shows this notification, so it needs to know how the user wants notifications displayed.
+        const {SettingUseNativeNotifications,SettingNotificationTimeout} = await import("./v2/settings/setting.js");
+        gcm.notificationNative = await new SettingUseNativeNotifications().value ? true : false;
+        const timeoutSeconds = await new SettingNotificationTimeout().value;
+        gcm.notificationTimeout = timeoutSeconds ? timeoutSeconds * 1000 : null;
         ServerEventBus.post(gcm);
     }
     async onClipboardChanged(clipboardChanged){
