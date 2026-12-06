@@ -43,7 +43,28 @@ export class AppHelperNotifications extends AppHelperBase{
     async onNotificationInfos(notificationInfos){
         if(!this.device || !this.device.isMyDevice) return;
 
-        await this.refreshNotifications(true);
+        await this.syncOwnNotifications();
+    }
+    /**
+     * Brings this device's own notifications up to date without touching the ones loaded from other devices.
+     * (Rebuilding the whole list here used to make every other notification vanish whenever one was dismissed.)
+     */
+    async syncOwnNotifications(){
+        try{
+            const ownNotificationsPromise = EventBus.waitFor(StoredNotifications,5000);
+            EventBus.post(new RequestStoredNotifications());
+            const ownNotifications = await ownNotificationsPromise;
+            const notifications = await Promise.all(ownNotifications.options.map(async option => {
+                const notification = new NotificationInfo(option);
+                notification.isMyNotification = true;
+                await notification.getDeviceFromInfo(async deviceId => await app.getDevice(deviceId));
+                return notification;
+            }));
+            this.controlNotificationClickHandler.notifications = this.controlNotificationClickHandler.notifications.filter(notification=>!notification.isMyNotification);
+            await this.addNotifications(notifications);
+        }catch(error){
+            console.error("Couldn't sync own notifications",error);
+        }
     }
     async refreshNotifications(onlyStoredIfMine){
         let stillLoading = false;

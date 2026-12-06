@@ -207,8 +207,13 @@ class WindowNotifications extends Array{
         const {GCMNotificationBase} = require("../v2/gcm/gcmbase.js");
         if(GCMNotificationBase.notificationDismissAction.action == notificationButton.action){
             this.splice(index,1);
-            // await this.sendToPageEventBus(new RequestDimissNotification(notification.id))
-            this.sendNotificationsToPage();
+            await this.sendNotificationsToPage();
+            // Report "not handled" so the main page does the dismissing for this exact notification: it finds the
+            // device, tells it to dismiss just this notification's id and removes it from the database. Going through the
+            // popup's callback instead only worked for notifications still held in memory and always used the first
+            // notification of the GCM, so "dismiss everywhere" did nothing on the phone (or hit the wrong notification).
+            EventBus.post(new ResultNotificationAction(false));
+            return;
         }
         if(GCMNotificationBase.notificationCopyNumberAction.action == notificationButton.action){
             EventBus.post(new ResultNotificationAction(false));
@@ -225,9 +230,12 @@ class WindowNotifications extends Array{
         const requestNotification = gcm.requestNotification;
         if(!requestNotification) return;
 
-        const id = requestNotification.requestId;
-        // console.log("Removing notification with id", id);
-        Util.removeIf(this,windowNotification=>windowNotification.options.id == id);
+        // A single clear has a requestId, a "clear all" has a list of notificationIds.
+        const ids = [requestNotification.requestId,...(requestNotification.notificationIds || [])].filter(id=>id);
+        if(ids.length == 0) return;
+
+        // console.log("Removing notifications with ids", ids);
+        Util.removeIf(this,windowNotification=>ids.includes(windowNotification.options.id));
 
         await this.sendNotificationsToPage();
     }

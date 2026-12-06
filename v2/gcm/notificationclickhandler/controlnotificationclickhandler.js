@@ -113,7 +113,15 @@ export class ControlNotificationClickHandler extends Control{
      * @param {NotificationInfo} notification
      */
     async removeNotification(notification){
-        await this.removeNotificationByCriteria(controlNotification => controlNotification.notification.id == notification.id);
+        // Ids are only unique per device, so only treat it as the same notification when the devices match too (or aren't known).
+        const deviceIdOf = n => n && n.device ? n.device.deviceId : null;
+        await this.removeNotificationByCriteria(controlNotification => {
+            if(controlNotification.notification.id != notification.id) return false;
+
+            const existingDeviceId = deviceIdOf(controlNotification.notification);
+            const deviceId = deviceIdOf(notification);
+            return !existingDeviceId || !deviceId || existingDeviceId == deviceId;
+        });
     }
     async removeNotificationById({id,device}){
         const criteriaFunc = controlNotification => controlNotification.notification.id == id && controlNotification.notification.device.deviceId == device.deviceId;
