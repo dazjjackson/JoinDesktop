@@ -141,9 +141,13 @@ const getPasswordDb = () => {
     });
     return db.password;
 }
+// The table's primary key is the password value itself, so saving a new password has to remove the old row first,
+// otherwise both stay and the old one could still be the one read back. Writes are chained so reads wait for them.
+let pendingPasswordWrite = Promise.resolve();
 class Encryption{
     static get encryptionPassword(){
         return (async ()=>{
+            await pendingPasswordWrite;
             const passwordAll = await getPasswordDb().toArray();
             if(!passwordAll || passwordAll.length == 0) return null;
     
@@ -152,11 +156,12 @@ class Encryption{
     }
     static set encryptionPassword(value){
         const db = getPasswordDb();
-        if(!value){
-            db.clear();
-            return;
-        }
-        db.put({value});
+        pendingPasswordWrite = pendingPasswordWrite.catch(()=>{}).then(async ()=>{
+            await db.clear();
+            if(value){
+                await db.put({value});
+            }
+        }).catch(error=>console.error("Couldn't save encryption password",error));
     }
     static encryptPasswordSync({password, salt, iterations}){
         const encryptedPassword = CryptoJS.PBKDF2(password, salt, { keySize: 256/32, iterations });
