@@ -180,6 +180,8 @@ class Server{
     async load(){
         // Must be first: settings are read from this store (e.g. when deciding whether to start hidden).
         AppContext.context.ServerStore = Store;
+        // Re-encrypts an old plain-text auth.json immediately, instead of waiting for the next sign-in or token refresh.
+        GoogleAuth.migrateToEncryptedStorageIfNeeded();
         this.autoUpdater = new AutoUpdater(app);
         if(this.isWindowsSystem){
             console.log("Is Windows. Will create tray icon!");

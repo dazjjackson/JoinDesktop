@@ -138,6 +138,20 @@ class GoogleAuth{
             return null;
         }
     }
+    /**
+     * A plain-JSON auth.json from before encryption was added is otherwise only re-encrypted the next
+     * time something writes it (sign-in, or the access token expiring - up to about an hour away).
+     * Call this once at startup to do it immediately instead. Safe to call every launch: a no-op once
+     * the file is already encrypted, there's nothing stored, or OS encryption isn't available yet.
+     */
+    static migrateToEncryptedStorageIfNeeded(){
+        const raw = authStore.getData();
+        if(!raw || raw.encrypted) return;
+        if(!safeStorage.isEncryptionAvailable()) return;
+
+        console.log("Migrating stored auth data to encrypted storage");
+        writeAuthData(raw);
+    }
     static get authData(){
         return new AuthData(readAuthData());
     }
