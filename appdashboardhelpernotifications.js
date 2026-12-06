@@ -58,6 +58,18 @@ export class AppDashboardNotifications extends AppHelperBase{
             }
         }
         console.log("Got notification infos",options);
+        // Only notifications that weren't in the popup before are new, so a refresh of the same ones stays silent.
+        this.playedSoundFor = this.playedSoundFor || new Set();
+        let shouldPlaySound = false;
+        for(const optionsSingle of allOptions){
+            if(this.playedSoundFor.has(optionsSingle.id)) continue;
+
+            this.playedSoundFor.add(optionsSingle.id);
+            if(optionsSingle.playSound) shouldPlaySound = true;
+        }
+        if(shouldPlaySound){
+            this.playNotificationSound();
+        }
         const {NotificationInfo} = await import("./v2/notification/notificationinfo.js")
         this.controlNotifications.notifications = options.map(optionsSingle=>new NotificationInfo(optionsSingle,optionsSingle.device));
         await this.controlNotifications.render();
@@ -84,6 +96,29 @@ export class AppDashboardNotifications extends AppHelperBase{
         }
         await Util.sleep(50);
         ServerEventBus.post(new RequestResize(this.controlNotifications.notificationsListSize));
+    }
+    /** A short two-note chime made with the Web Audio API, so no sound file is needed. */
+    playNotificationSound(){
+        try{
+            const context = new AudioContext();
+            const start = context.currentTime;
+            [[880,0],[1318.5,0.12]].forEach(([frequency,offset])=>{
+                const oscillator = context.createOscillator();
+                const gain = context.createGain();
+                oscillator.type = "sine";
+                oscillator.frequency.value = frequency;
+                gain.gain.setValueAtTime(0,start + offset);
+                gain.gain.linearRampToValueAtTime(0.2,start + offset + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001,start + offset + 0.35);
+                oscillator.connect(gain);
+                gain.connect(context.destination);
+                oscillator.start(start + offset);
+                oscillator.stop(start + offset + 0.4);
+            });
+            setTimeout(()=>context.close(),1000);
+        }catch(error){
+            console.log("Couldn't play notification sound",error);
+        }
     }
     /**
      * Dismisses every notification in the popup, one by one through the same path as each notification's own

@@ -708,6 +708,31 @@ export class SettingHideTextInNotifications extends SettingBoolean{
     }
 }
 
+export class SettingNotificationSound extends SettingBoolean{
+    static get id(){
+        return "SettingNotificationSound";
+    }
+    constructor(){
+        super({
+            id:SettingNotificationSound.id,
+            label:"Play Notification Sound",
+            subtext:`If set, plays a short sound when one of Join's own (non-native) notification popups appears.`
+        })
+    }
+    get value(){
+        return (async ()=>{
+            const value = await super.value;
+            return value == true || value == "true";
+        })()
+    }
+    set value(v){
+        super.value = v
+    }
+    get isApplicable(){
+        return new SettingUseNativeNotifications().value.then(value=>!value);
+    }
+}
+
 export class SettingAutoLaunch extends SettingBoolean{  
     static get id(){
         return "SettingAutoLaunch";
