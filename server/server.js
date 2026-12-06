@@ -67,6 +67,10 @@ const getRequestBody = request=>{
   }
   /** @type {Tray} */
 let tray = null;
+// Set once the app really is quitting (tray Exit, update, OS shutdown), so closing the window can tell
+// a real quit apart from Alt-F4 / "Close window", which should only hide the window while the tray is there.
+let isQuitting = false;
+app.on("before-quit",()=>isQuitting = true);
 class Server{
     constructor(){
     }
@@ -141,7 +145,8 @@ class Server{
         Object.assign(args,bounds);
         const mainWindow = new BrowserWindow(args)
         UtilServer.hardenWindow(mainWindow);
-        mainWindow.on("close",()=>{
+        mainWindow.on("session-end",()=>isQuitting = true);
+        mainWindow.on("close",e=>{
             // The un-maximized, un-minimized size. Stored as it is: this used to subtract 16px and add 8px to
             // compensate for invisible borders that older Electron versions reported, but current ones don't,
             // so the window got 16px smaller every time the app was closed.
@@ -149,6 +154,11 @@ class Server{
             console.log("Storing bounds",bounds);
             storeWindowBounds.setData(bounds);
             // storeSettings.set("width",)
+            if(!isQuitting && tray){
+                console.log("Window close requested (e.g. Alt-F4). Hiding to tray instead of quitting.");
+                e.preventDefault();
+                mainWindow.hide();
+            }
         });
         // and load the index.html of the app.
         mainWindow.loadFile('index.html')
