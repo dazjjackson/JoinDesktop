@@ -25,6 +25,12 @@ const stringHash = str => {
 let debugging = false;
 // Notifications are kept (read or unread) across restarts, newest first, up to this many.
 const MAX_STORED_NOTIFICATIONS = 100;
+// Declared up here because the WindowNotifications constructor already uses it.
+class UnreadState{
+    constructor(hasUnread){
+        this.hasUnread = hasUnread;
+    }
+}
 class WindowNotifications extends Array{	
 	constructor(initial){
         if(Number.isInteger(initial)){
@@ -59,6 +65,15 @@ class WindowNotifications extends Array{
         }catch(error){
             console.log("Couldn't store notifications",error);
         }
+        // Every change to the notifications or their read state ends up here, so the tray icon can't get out of sync.
+        this.reportUnreadState();
+    }
+    reportUnreadState(){
+        const hasUnread = this.some(windowNotification=>!windowNotification.options.read);
+        EventBus.post(new UnreadState(hasUnread));
+    }
+    onRequestUnreadState(){
+        this.reportUnreadState();
     }
     
     async createWindowIfNeeded(){
@@ -264,11 +279,8 @@ class WindowNotifications extends Array{
         console.log("Mouse entered");
     }
     async closeWindowIfNoNotifications(){
-        if(this.notificationsToShow.length > 0){ 
-            await EventBus.post(new ExistingNotifications());
-            return;
-        }
-        await EventBus.post(new NoNotifications());
+        if(this.notificationsToShow.length > 0) return;
+
         console.log("No notifications. Closing window.");
         await this.closeWindow();
     }
@@ -285,8 +297,6 @@ class WindowNotifications extends Array{
         if(!this.window) return;
 
         console.log("Notifications cleared. Closing window.");
-        this.persist();
-        await EventBus.post(new NoNotifications());
         await this.closeWindow();
     }
     async onRequestReplyMessage(request){
@@ -411,8 +421,6 @@ class StoredNotifications{
         this.options = options;
     }
 }
-class ExistingNotifications{}
-class NoNotifications{}
 export class ServerNotification{
     // constructor(args){
     //     Object.assign(this,args);

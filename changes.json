@@ -1,6 +1,12 @@
 {
     "changes":[
         {
+            "version": "1.2.7",
+            "log":[
+                "The red dot on the tray icon now shows only when there are unread notifications, including right after starting the app"
+            ]
+        } ,
+        {
             "version": "1.2.6",
             "log":[
                 "Added a Copy Text button to notifications so long messages that don't fit on the card can be copied in full"

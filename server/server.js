@@ -44,6 +44,8 @@ const isAllowedOrigin = origin => {
     return ALLOWED_PUSH_ORIGINS.includes(origin);
 };
 
+class RequestUnreadState{}
+
 class ResponseAppVersion{
     constructor(platform,version){
         this.platform = platform;
@@ -206,6 +208,8 @@ class Server{
         app.on('second-instance',async ()=> await this.bringWindowToFront());
         await this.createWindow();
         EventBus.register(this);
+        // Notifications are loaded before we're listening, so ask for the initial tray icon state.
+        await EventBus.post(new RequestUnreadState());
         await this.createServer();
         this.clipboardChecker = new ClipboardChecker(1000,text=>{
             this.sendToPageEventBus(new ClipboardChanged(text));
@@ -288,17 +292,10 @@ class Server{
         await this.sendToPageEventBus(notificationInfos)
     }
     async onStoredNotifications(storedNotifications){
-        const image = storedNotifications && storedNotifications.options && storedNotifications.options.length > 0 ? appIconWithNotifications : appIcon;
-        if(tray) tray.setImage(image);
         await this.sendToPageEventBus(storedNotifications)
     }
-    async onExistingNotifications(){
-        console.log("Setting app icon with notifications");
-        if(tray) tray.setImage(appIconWithNotifications);
-    }
-    async onNoNotifications(){
-        console.log("Setting normal app icon");
-        if(tray) tray.setImage(appIcon);
+    async onUnreadState({hasUnread}){
+        if(tray) tray.setImage(hasUnread ? appIconWithNotifications : appIcon);
     }
     async onRequestListenForShortcuts(request){
         const shortcuts = request.shortcuts;
