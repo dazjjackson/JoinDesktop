@@ -138,6 +138,7 @@ export class App{
             this.controlTop.showCloseAppButton();
             this.controlTop.showMinimizeAppButton();
         }
+        this.topBarLoaded();
 
         this._contentElement = document.createElement("div");
         this._contentElement.id = "basecontent";
@@ -250,6 +251,8 @@ export class App{
     showCloseButton(){
         return false;
     }
+    /** Called as soon as the top bar is on screen, before the rest of the app has loaded. */
+    topBarLoaded(){}
     async loadWhenNotSignedIn(){   
         this.controlTop.shouldAlwaysShowImageRefresh = false;
         this.controlTop.loading = false;

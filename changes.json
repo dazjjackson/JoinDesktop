@@ -1,6 +1,13 @@
 {
     "changes":[
         {
+            "version": "1.2.9",
+            "log":[
+                "The notes about a new version now appear as soon as the app opens, instead of waiting for everything else to load",
+                "Closing one dialog no longer closes any other dialog that is open at the same time"
+            ]
+        } ,
+        {
             "version": "1.2.8",
             "log":[
                 "Status messages such as \"Loading from Google Drive...\" now float over the page instead of pushing it down",

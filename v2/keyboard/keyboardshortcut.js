@@ -1,6 +1,5 @@
 import { ControlDialogOk } from "../dialog/controldialog.js";
 import { DialogOk } from "../dialog/dialog.js";
-import { EventBus } from "../eventbus.js";
 import { UtilDOM } from "../utildom.js";
 
 export class ControlKeyboardShortcut{
@@ -38,7 +37,7 @@ export class ControlKeyboardShortcut{
         }
         window.addEventListener("keydown",keyListenerDown,true);
         window.addEventListener("keyup",keyListenerUp,true);
-        const button = await EventBus.waitFor("DialogButtonClicked",9999999999);
+        const button = await controlDialog.waitForResult();
         if(button.isCancel){
             current = null;
         }

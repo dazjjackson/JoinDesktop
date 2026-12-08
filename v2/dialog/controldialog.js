@@ -1,12 +1,24 @@
 import { DialogSingleChoice,DialogInput, DialogProgress,DialogOk } from "./dialog.js";
 import { Control } from "../control.js";
 import { UtilDOM } from "../utildom.js";
-import { EventBus } from "../eventbus.js";
 
 export class ControlDialog extends Control {
     constructor({dialog}){
         super();
         this.dialog = dialog;
+        // Each dialog gets its own result, so answering one never closes another.
+        this.result = new Promise(resolve=>this.setResult = resolve);
+    }
+    waitForResult(timeout){
+        if(!timeout) return this.result;
+
+        return new Promise((resolve,reject)=>{
+            const timer = setTimeout(()=>reject("Timed out"),timeout);
+            this.result.then(result=>{
+                clearTimeout(timer);
+                resolve(result);
+            });
+        });
     }
     getDialogBackground(initIfNeeded){
         const backgroundId = "mycontroldialogsuperdimmedbackground";
@@ -70,7 +82,10 @@ export class ControlDialog extends Control {
         this.onShown();
     }
     async dispose(){
-        await super.dispose()        
+        await super.dispose()
+        // Keep the background dimmed while another dialog is still open.
+        if(document.body.querySelector(".dialog")) return;
+
         UtilDOM.hide(this.getDialogBackground(false));
     }
     //open
@@ -85,7 +100,7 @@ const showDialog = async ({args,dialogclass,controlclass}) => {
     control.show(args.position);
     return control;
 }
-const showDialogAndWait = async (showArgs = {args,dialogclass,controlclass,waitForClass,timeout}) => {
+const showDialogAndWait = async (showArgs = {args,dialogclass,controlclass,timeout}) => {
     if(!showArgs.timeout){
         if(showArgs.args && showArgs.args.timeout){
             showArgs.timeout = showArgs.args.timeout;
@@ -96,7 +111,7 @@ const showDialogAndWait = async (showArgs = {args,dialogclass,controlclass,waitF
     const control = await showDialog(showArgs);
     try{
         console.log(`Showing dialog for ${showArgs.timeout / 1000} seconds`, showArgs.dialogclass.name);
-        const result = await EventBus.waitFor(showArgs.waitForClass,showArgs.timeout);
+        const result = await control.waitForResult(showArgs.timeout);
         return result
     }catch(error){
         console.log("Didn't get choice from dialog",error);
@@ -107,7 +122,7 @@ const showDialogAndWait = async (showArgs = {args,dialogclass,controlclass,waitF
 }
 export class ControlDialogSingleChoice extends ControlDialog {
     static getDialogArgs(args){
-        return {args,dialogclass:DialogSingleChoice,controlclass:ControlDialogSingleChoice,waitForClass:SingleChoiceChosen};
+        return {args,dialogclass:DialogSingleChoice,controlclass:ControlDialogSingleChoice};
     }
     static async show(args = {position,choices,choiceToLabelFunc}){
         if(!args.choices || !args.choices.length || args.choices.length == 0) return;
@@ -143,7 +158,7 @@ export class ControlDialogSingleChoice extends ControlDialog {
             const choiceElement = document.createElement("div");
             choiceElement.classList.add("dialogchoice");
             choiceElement.innerHTML = this.choiceToLabelFunc(choice);
-            choiceElement.onclick = async () => await EventBus.post(new SingleChoiceChosen(choice));
+            choiceElement.onclick = () => this.setResult(new SingleChoiceChosen(choice));
             this.dialogElement.appendChild(choiceElement);
         }
     }
@@ -157,7 +172,7 @@ export class SingleChoiceChosen{
 
 export class ControlDialogInput extends ControlDialog {
     static getDialogArgs(args){
-        return {args,dialogclass:DialogInput,controlclass:ControlDialogInput,waitForClass:InputSubmitted};
+        return {args,dialogclass:DialogInput,controlclass:ControlDialogInput};
     }
     static async show(args = {position,title,placeholder,initialText}){
         return showDialog(ControlDialogInput.getDialogArgs(args));        
@@ -196,11 +211,11 @@ export class ControlDialogInput extends ControlDialog {
         this.labelElement.innerHTML = this.dialog.placeholder;
         const submit = async () => {
             const text = this.textElement.value;
-            await EventBus.post(new InputSubmitted(text));
+            this.setResult(new InputSubmitted(text));
         }
         UtilDOM.onEnterKey(this.textElement,async ()=> await submit())
         this.okElement.onclick = async ()=> await submit();
-        this.cancelElement.onclick = async () => await EventBus.post(new InputSubmitted(null));
+        this.cancelElement.onclick = () => this.setResult(new InputSubmitted(null));
     }
     onShown(){
         this.textElement.focus()
@@ -253,7 +268,7 @@ export class ControlDialogDialogProgress extends ControlDialog {
 }
 export class ControlDialogOk extends ControlDialog {
     static getDialogArgs(args){
-        return {args,dialogclass:DialogOk,controlclass:ControlDialogOk,waitForClass:DialogButtonClicked};
+        return {args,dialogclass:DialogOk,controlclass:ControlDialogOk};
     }
     static async show(args = {position,title,text,showCancel,buttons,buttonsDisplayFunc}){
         return showDialog(ControlDialogOk.getDialogArgs(args));        
@@ -321,9 +336,9 @@ export class ControlDialogOk extends ControlDialog {
             this.buttonElement.onclick = async () => {
                 if(!UtilDOM.isEnabled(this.buttonElement)) return;
 
-                await EventBus.post(new DialogButtonClicked("ok"));
+                this.setResult(new DialogButtonClicked("ok"));
             }
-            this.buttonCancelElement.onclick = async () => await EventBus.post(new DialogButtonClicked("cancel"));
+            this.buttonCancelElement.onclick = () => this.setResult(new DialogButtonClicked("cancel"));
             UtilDOM.showOrHide(this.buttonCancelElement,this.dialog.showCancel);
             this.enableDisableButton(true);
         }else{            
@@ -333,7 +348,7 @@ export class ControlDialogOk extends ControlDialog {
             }
             this.dialog.buttons.forEach(async button=>{
                 const newButton = await UtilDOM.createElement({type:"div",clazz:"button",content:displayFunc(button),parent:this.buttonsElement});
-                newButton.onclick = async () => await EventBus.post(new DialogButtonClicked(button));
+                newButton.onclick = () => this.setResult(new DialogButtonClicked(button));
             });
         }
 

@@ -436,7 +436,6 @@ export class AppDashboard extends App{
             if(!query.notificationpopup){
                 await this.minimizeIfNeeded();
                 await super.load();
-                await this.showNewVersionInfo();
                 await this.uploadIpAddressesFile();
             }else{
                 await this.loadEssentials();
@@ -505,6 +504,10 @@ export class AppDashboard extends App{
             overwrite: true
         });
         console.log(result);
+    }
+    topBarLoaded(){
+        // Not awaited: the notes shouldn't wait for the rest of the app to load, or hold it up until they're closed.
+        this.showNewVersionInfo().catch(error=>console.log("Couldn't show new version info",error));
     }
     async showNewVersionInfo(){
         const appInfo = await this.appInfo;
