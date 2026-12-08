@@ -32,6 +32,10 @@
 .notificationstoolbarbutton:hover{
     color: var(--theme-text-color);
 }
+.notificationstoolbarbutton.disabled{
+    opacity: 0.45;
+    pointer-events: none;
+}
 #nonotifications{
     display: flex;
     justify-content: center;

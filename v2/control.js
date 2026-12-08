@@ -137,7 +137,12 @@ export class Control extends ExtendableProxy {
             }else{
                 const styleFile = await this.getStyleFile();
                 if(styleFile){
-                    UtilDOM.addStyleFromFile(styleFile);
+                    // Wait for the styles so the view never shows unstyled. A missing stylesheet shouldn't stop it showing.
+                    try{
+                        await UtilDOM.addStyleFromFile(styleFile);
+                    }catch(error){
+                        console.error("Couldn't load style file",styleFile,error);
+                    }
                 }
             }
             if(!html){

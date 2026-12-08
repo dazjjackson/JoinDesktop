@@ -40,10 +40,9 @@ export class ControlNotificationClickHandler extends Control{
         }
         
         this.toolbarElement = await this.$("#notificationstoolbar");
-        const hasUnread = this.controlsNotifications.some(controlNotification=>controlNotification.notification.isMyNotification && !controlNotification.notification.read);
-        UtilDOM.showOrHide(this.toolbarElement,hasUnread && !this.hideToolbar);
-        const markAllReadElement = await this.$("#markallread");
-        markAllReadElement.onclick = async () => await EventBus.post(new RequestMarkNotificationsRead({ids:null,read:true}));
+        this.markAllReadElement = await this.$("#markallread");
+        this.markAllReadElement.onclick = async () => await EventBus.post(new RequestMarkNotificationsRead({ids:null,read:true}));
+        this.updateToolbar();
 
         this.notificationsElement.innerHTML = "";
         const hasElements = this.controlsNotifications.length > 0;
@@ -59,6 +58,16 @@ export class ControlNotificationClickHandler extends Control{
             const notificationRender = await controlNotification.render();
             this.notificationsElement.appendChild(notificationRender);
         }
+    }
+    // The toolbar stays while there are notifications that can be read, so the cards don't move when read states change.
+    updateToolbar(){
+        if(!this.toolbarElement) return;
+
+        const own = this.notifications.filter(notification=>notification.isMyNotification);
+        const hasUnread = own.some(notification=>!notification.read);
+        UtilDOM.showOrHide(this.toolbarElement,own.length > 0 && !this.hideToolbar);
+        UtilDOM.addOrRemoveClass(this.markAllReadElement,!hasUnread,"disabled");
+        this.markAllReadElement.setAttribute("aria-disabled",!hasUnread);
     }
     get hideFAB(){
         return this._hideFAB;
@@ -110,6 +119,7 @@ export class ControlNotificationClickHandler extends Control{
         this.controlsNotifications.splice(index,1);
         if(controlNotification){
             await controlNotification.dispose(true);
+            this.updateToolbar();
         }else{
             await this.render();
         }
